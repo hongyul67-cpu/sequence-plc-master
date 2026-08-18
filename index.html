@@ -334,7 +334,7 @@ function renderStartProgress(){
     `<div><span class="stat">${done}/${cards.length} 단계 완료 · 총점 ${total}점</span></div>`+
     `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">`+
       (nx?`<button class="btn" style="padding:8px 16px;min-height:0" onclick="goMode(${nx})">${label}</button>`:`<span class="stat" style="color:var(--live);font-weight:700">${label}</span>`)+
-      (done>0&&hasRC()?`<button class="btn secondary" style="padding:8px 16px;min-height:0" onclick="submitResult()">📤 선생님께 제출</button>`:'')+
+      (done>0?`<button class="btn secondary" style="padding:8px 16px;min-height:0" onclick="submitResult()">📤 선생님께 제출</button>`:'')+
     `</div>`;
 }
 
@@ -624,7 +624,7 @@ function stgNext(){
       document.getElementById('done-note').innerText = STAGE_META[curStage].doneMsg;
       document.getElementById('done-score').textContent = `점수 ${score}점 · 정답 ${correctCount}/${totalSteps} · 최고 콤보 ${bestCombo}`;
       recordStage(curStage, score, correctCount, totalSteps, bestCombo);
-      document.getElementById('done-submit-row').style.display = hasRC() ? '' : 'none';
+      document.getElementById('done-submit-row').style.display = '';   /* 제출 버튼은 항상 보인다 (규약 §1 ③) */
       sndFanfare();
       return;
     }
