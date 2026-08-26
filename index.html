@@ -158,7 +158,18 @@
         <div class="title">🏆 응용 회로 도전</div>
         <div class="desc">Y-Δ 기동·플리커·순차 기동·왕복 운전·카운터 — 실기 단골 회로 총출동! (8단계)</div>
       </div>
+      <div class="mode-card" onclick="goBoard()">
+        <div class="num">선생님용</div>
+        <div class="title">🖥️ 수업 슬라이드</div>
+        <div class="desc">전자칠판·프로젝터로 앞에서 끌고 가는 화면. 요점 → 발문 → 퀴즈 → 정답을 하나씩 열어요.</div>
+      </div>
     </div>
+  </div>
+
+  <!-- 수업 슬라이드(전자칠판) — 예전 board.html 이 여기로 들어왔습니다 -->
+  <div id="screen-board" class="panel hidden">
+    <div class="topbar"><button class="btn secondary" onclick="goStart()">← 단계 선택</button></div>
+    <div id="boardHome"></div>
   </div>
 
   <div id="screen-mode" class="panel hidden">
@@ -212,6 +223,9 @@
 <script src="https://hongyul67-cpu.github.io/links/collector.js" data-tool="시퀀스PLC 학습게임" data-max-num="40"></script>
 
 <script src="https://hongyul67-cpu.github.io/links/rank.js" data-tool="시퀀스·PLC 기초"></script>
+<!-- 수업 슬라이드(전자칠판) — 원고는 lesson.js, 화면은 공용 board.js -->
+<script src="lesson.js"></script>
+<script src="board.js"></script>
 <script>
 /* ── 시퀀스 · PLC 기초 — 랭킹전 + 생기부 키워드 ──
    · 랭킹: 같은 data-tool 을 쓰는 도구끼리 RP(랭크 포인트)가 하나로 쌓인다.
@@ -518,8 +532,23 @@ const SYMBOLS = {
 const SYM_KEYS = Object.keys(SYMBOLS);
 
 /* ============ 화면 전환 & 공통 엔진 ============ */
-function showScreen(id){ ['screen-start','screen-mode'].forEach(s=> document.getElementById(s).classList.toggle('hidden', s!==id)); }
+function showScreen(id){ ['screen-start','screen-mode','screen-board'].forEach(s=> document.getElementById(s).classList.toggle('hidden', s!==id)); }
 function goStart(){ showScreen('screen-start'); renderStartProgress(); }
+
+/* 수업 슬라이드 — 예전 board.html 을 이 안으로 들여왔다.
+   원고는 lesson.js, 화면은 board.js(모든 도구가 같은 파일)가 담당한다. */
+let boardReady=false;
+function goBoard(){
+  showScreen('screen-board');
+  window.scrollTo(0,0);
+  if(boardReady) return;
+  const el=document.getElementById('boardHome');
+  if(!window.Board||!(window.LESSON||[]).length){
+    el.innerHTML='<p class="desc">수업자료를 불러오지 못했습니다.</p>'; return;
+  }
+  Board.home(el,{hint:'학생용 게임의 8단계와 순서를 똑같이 맞췄습니다. 요점 안의 <b>파란 빈칸</b>은 눌러야 답이 보여요 — 학생에게 먼저 맞혀 보게 하세요.'});
+  boardReady=true;
+}
 
 let curStage=0, stepIdx=0, doneSet=new Set(), qLock=false, totalSteps=8;
 const STAGE_META = {

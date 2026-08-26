@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════
    시퀀스 · PLC 기초 전자칠판 수업자료 — 슬라이드 원고
-   board.html 에서 window.LESSON / window.UNITS 로 읽는다.
+   index.html 의 수업 슬라이드 화면에서 board.js 가 window.LESSON / window.UNITS 로 읽는다.
 
    학생용 게임(index.html)의 8단계와 순서를 똑같이 맞췄다.
    앞에서 이 슬라이드로 설명한 뒤 같은 단계를 게임으로 풀리면 된다.
