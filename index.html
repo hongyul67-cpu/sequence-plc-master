@@ -333,6 +333,7 @@ function submitResult(){
 function findNextStage(){ for(let i=1;i<=8;i++){ const s=PROG.stages[String(i)]; if(!(s&&s.done)) return i; } return null; }
 function renderStartProgress(){
   const cards=document.querySelectorAll('.mode-card');
+  const STAGE_COUNT=8;   /* 마지막 카드는 선생님용 수업 슬라이드라 단계 수에 넣지 않는다 */
   let done=0, total=0;
   cards.forEach((card,i)=>{
     const info=PROG.stages[String(i+1)];
@@ -347,7 +348,7 @@ function renderStartProgress(){
   const nx=findNextStage();
   const label = done===0 ? (nx?`▶ 시작 (단계 ${nx})`:'') : (nx?`▶ 이어하기 (단계 ${nx})`:'🎉 전 단계 완료!');
   box.innerHTML =
-    `<div><span class="stat">${done}/${cards.length} 단계 완료 · 총점 ${total}점</span></div>`+
+    `<div><span class="stat">${done}/${STAGE_COUNT} 단계 완료 · 총점 ${total}점</span></div>`+
     `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">`+
       (nx?`<button class="btn" style="padding:8px 16px;min-height:0" onclick="goMode(${nx})">${label}</button>`:`<span class="stat" style="color:var(--live);font-weight:700">${label}</span>`)+
       (done>0?`<button class="btn secondary" style="padding:8px 16px;min-height:0" onclick="submitResult()">📤 선생님께 제출</button>`:'')+
@@ -583,8 +584,9 @@ function stgStart(){
   document.getElementById('stg-play').classList.remove('hidden');
   renderStep();
 }
+let stepScored=false;   /* 이 문항을 이미 채점했는지 — 채점은 문항당 1회 */
 function renderStep(){
-  qLock=false; hintUsed=false; curHint='';
+  qLock=false; hintUsed=false; curHint=''; stepScored=false;
   const activeSlot = FAC_PARTS[Math.min(stepIdx, FAC_PARTS.length-1)].slot;
   document.getElementById('play-fac').innerHTML = buildFactory(doneSet, activeSlot);
   renderDots(doneSet, activeSlot, totalSteps);
@@ -599,7 +601,8 @@ function renderStep(){
   document.getElementById('play-stagesvg').innerHTML = '';
   STAGE_META[curStage].build();
 }
-function retryStep(){ renderStep(); }
+/* 다시 풀기는 '배우기'용이다 — 이미 채점한 문항은 점수를 다시 주지 않는다 */
+function retryStep(){ const scored=stepScored; renderStep(); stepScored=scored; }
 function renderChoices(choices, onPick){
   const box = document.getElementById('play-choices');
   box.innerHTML='';
@@ -619,14 +622,17 @@ function useHint(){
 }
 function afterAnswer(ok, correctLabel, explain, box, btn){
   qLock=true;
-  award(ok);
+  const again = stepScored;          /* 이미 채점한 문항을 다시 푼 것 */
+  if(!again){ award(ok); stepScored=true; }
   [...box.children].forEach(b=>b.disabled=true);
   document.getElementById('play-hint').disabled=true;
   const fb = document.getElementById('play-feedback');
   if(ok){
     sndCorrect();
     btn.classList.add('correct');
-    fb.className='feedback show ok'; fb.textContent = `✅ 정답! ${explain}`;
+    fb.className='feedback show ok';
+    fb.textContent = (again ? `✅ 맞았어요! (이 문항은 이미 채점돼서 점수는 오르지 않아요) ${explain}`
+                            : `✅ 정답! ${explain}`);
     document.getElementById('play-next').disabled = false;
   } else {
     sndWrong();
@@ -804,24 +810,26 @@ const LATCH_Q = [
   {q:'자기유지를 만들려면, 시작 버튼과 "무엇"을 병렬로 연결해야 할까요?', opts:[
     {label:'릴레이 자신의 a접점', ok:true},{label:'램프', ok:false},
     {label:'타이머', ok:false},{label:'b접점 정지버튼', ok:false}],
+   hideSvg:true,
    hint:'버튼에서 손을 떼도 전류가 흐를 "우회로"가 필요해요.',
    explain:'릴레이 자신의 a접점을 시작버튼과 병렬로 연결하면, 릴레이가 켜진 뒤 그 접점이 전류를 계속 흘려줘요.'},
   {q:'동작 중인 자기유지 회로를 멈추려면 무엇이 필요할까요?', opts:[
     {label:'b접점 정지버튼(직렬)', ok:true},{label:'a접점 하나 더', ok:false},
     {label:'램프', ok:false},{label:'타이머', ok:false}],
+   hideSvg:true,
    hint:'전류 길을 "끊어야" 멈춰요. 어떤 접점이 평소 닫혀 있죠?',
    explain:'회로에 b접점 정지버튼을 직렬로 넣어요. 누르면 전류가 끊겨 자기유지가 풀려요.'},
   {q:'"인터록(interlock)"은 무엇을 위한 걸까요?', opts:[
     {label:'두 동작이 동시에 안 되게 막음', ok:true},{label:'속도를 올림', ok:false},
     {label:'소리를 냄', ok:false},{label:'전기를 아낌', ok:false}],
    svg:'interlock',
-   hint:'정회전과 역회전이 동시에 걸리면 큰일 나겠죠?',
+   hint:'정회전용 MC와 역회전용 MC가 둘 다 붙어 버리면 어떤 사고가 날지 생각해 보세요.',
    explain:'정회전·역회전처럼 동시에 되면 안 되는 동작을, 서로의 b접점으로 막는 것을 인터록이라 해요.'},
   {q:'아래 정역 회로에서 정회전(MCF)이 켜져 있을 때, 역회전(MCR)은?', opts:[
     {label:'MCF의 b접점이 끊어 못 켜진다', ok:true},{label:'같이 켜진다', ok:false},
     {label:'더 빨라진다', ok:false},{label:'램프만 켜진다', ok:false}],
    svg:'interlock',
-   hint:'각 코일 앞에 상대편 b접점이 직렬로 들어가 있어요.',
+   hint:'MCR 코일까지 가는 줄을 왼쪽부터 따라가 보세요. 무엇이 가로막고 있나요?',
    explain:'MCF가 켜지면 아래 줄의 MCF b접점이 열려 MCR로 가는 전류를 끊어요. 그래서 동시 투입이 막혀요.'},
   {q:'자기유지에서 시작버튼(a접점)이 하는 역할은?', opts:[
     {label:'회로를 처음 켜는 방아쇠', ok:true},{label:'회로를 끄는 것', ok:false},
@@ -885,7 +893,9 @@ function buildLatchStep(){
   curHint = q.hint;
   document.getElementById('play-story').textContent = q.svg==='interlock' ? '정역(정회전/역회전) 인터록 회로예요.' : '자기유지 회로를 함께 살펴봐요.';
   document.getElementById('play-prompt').textContent = q.q;
-  document.getElementById('play-stagesvg').innerHTML = q.svg==='interlock' ? interlockSVG() : latchCircuitSVG(false);
+  /* 회로 그림에 답이 그대로 그려져 있는 문항은 답한 뒤에 보여 준다 */
+  document.getElementById('play-stagesvg').innerHTML =
+    q.svg==='interlock' ? interlockSVG() : (q.hideSvg ? '' : latchCircuitSVG(false));
   const choices = shuffle(q.opts.map(o=>({label:o.label, ok:o.ok})));
   const correct = q.opts.find(o=>o.ok).label;
   renderChoices(choices, (c,btn,box)=>{
@@ -928,7 +938,7 @@ const LADDER_Q = [
   {q:'타이머(온딜레이, TON)의 접점은 언제 동작할까요?', svg:'timer', opts:[
     {label:'설정 시간이 지난 뒤', ok:true},{label:'전원 넣는 즉시', ok:false},
     {label:'전원 끊을 때', ok:false},{label:'절대 안 함', ok:false}],
-   hint:'"지연 동작"이라는 이름에 답이 있어요.',
+   hint:'타이머에는 설정값이 들어 있어요. 입력이 들어온 순간과 접점이 움직이는 순간이 같을까요?',
    explain:'온딜레이 타이머는 입력이 들어온 뒤 설정 시간이 지나야 접점이 동작해요. 순차 제어에 많이 써요.'},
 ];
 function ladderSVG(kind, reveal){
@@ -989,7 +999,7 @@ function buildLadderStep(){
 const POWER_Q = [
   {q:'주회로에서 모터에 흐르는 큰 전류를 실제로 켜고 끄는 것은?', opts:[
     {label:'MC 주접점', ok:true},{label:'릴레이 코일', ok:false},{label:'표시램프', ok:false},{label:'푸시버튼', ok:false}],
-   hint:'전자접촉기(MC)가 당겨지면 닫히는 굵은 접점이에요.',
+   hint:'주회로에서 모터로 가는 굵은 3상 선을 왼쪽부터 따라가 보세요. 그 선이 지나가는 부품은 무엇인가요?',
    explain:'제어회로가 MC 코일을 여자시키면, 주회로의 MC 주접점이 닫혀 모터에 3상 전원이 들어가요.'},
   {q:'모터에 과부하로 과전류가 흐를 때, 열로 감지해 보호하는 것은?', opts:[
     {label:'THR (열동형 과부하계전기)', ok:true},{label:'타이머', ok:false},{label:'표시램프', ok:false},{label:'푸시버튼', ok:false}],
@@ -997,11 +1007,11 @@ const POWER_Q = [
    explain:'THR(EOCR)은 과전류의 열을 감지해 트립되고, 제어회로의 THR b접점을 열어 모터를 멈춰 보호해요.'},
   {q:'3상 유도전동기 기호 안의 "M  3~"에서 3~의 뜻은?', opts:[
     {label:'3상 교류 전원', ok:true},{label:'3초 지연', ok:false},{label:'램프 3개', ok:false},{label:'접점 3번', ok:false}],
-   hint:'~는 교류(AC), 3은 상(相)의 수를 뜻해요.',
+   hint:'숫자와 물결표를 따로 떼어 생각해 보세요. 주회로에 들어오는 전선이 몇 가닥이었죠?',
    explain:'M은 모터, 3~는 3상 교류를 뜻해요. R·S·T 세 상이 회전자계를 만들어 모터를 돌려요.'},
   {q:'주회로 맨 위 배선용 차단기(MCB)의 역할은?', opts:[
     {label:'단락·과전류 시 회로를 끊어 보호', ok:true},{label:'모터 속도를 올림', ok:false},{label:'소리를 냄', ok:false},{label:'전류를 만들어냄', ok:false}],
-   hint:'합선(단락)처럼 큰 사고 전류를 막아줘야겠죠?',
+   hint:'평소에는 아무 일도 하지 않다가, 회로에 이상이 생겼을 때만 움직이는 부품이에요.',
    explain:'MCB(배선용 차단기)는 단락·과전류가 생기면 자동으로 회로를 차단해 설비와 사람을 보호해요.'},
   {q:'제어회로와 주회로(동력회로)의 차이로 옳은 것은?', opts:[
     {label:'주회로=동력(큰 전류), 제어회로=신호(작은 전류)', ok:true},
@@ -1219,7 +1229,7 @@ const XG_Q = [
   {q:'XG5000은 무엇을 하는 프로그램일까요?', opts:[
     {label:'LS PLC(XGK/XGB)의 래더 작성 소프트웨어', ok:true},{label:'게임 프로그램', ok:false},
     {label:'문서 작성 프로그램', ok:false},{label:'모터 자체', ok:false}],
-   hint:'우리나라 실습실에서 가장 많이 쓰는 PLC 소프트웨어예요.',
+   hint:'이 단계에서 여러분이 계속 그리게 될 것이 무엇인지 떠올려 보세요.',
    explain:'XG5000은 LS ELECTRIC의 XGK/XGB PLC용 프로그래밍 도구예요. 래더 작성→PLC 쓰기→모니터링까지 해요.'},
   {q:'XG5000 래더 편집에서 a접점을 넣는 단축키는?', svg:'key', opts:[
     {label:'F3', ok:true},{label:'F4', ok:false},{label:'F9', ok:false},{label:'F10', ok:false}],
@@ -1250,7 +1260,7 @@ const XG_Q = [
   {q:'작성한 래더를 실제 PLC에서 돌리는 순서로 옳은 것은?', opts:[
     {label:'접속 → 쓰기 → 런(RUN) → 모니터', ok:true},{label:'모니터 → 쓰기 → 접속', ok:false},
     {label:'런 → 접속 → 쓰기', ok:false},{label:'쓰기만 하면 끝', ok:false}],
-   hint:'먼저 PLC와 연결(접속)부터 해야겠죠?',
+   hint:'네 가지 일 중, 그것을 하지 않으면 나머지를 아예 할 수 없는 것이 무엇일지 찾아보세요.',
    explain:'PLC와 접속하고 → 프로그램을 쓰기(다운로드)하고 → 런 모드로 돌리고 → 모니터로 접점이 통전되는지 확인해요.'},
 ];
 function buildXgStep(){
@@ -1376,7 +1386,7 @@ const APP_Q = [
     {label:'선입력 우선 회로', ok:true},{label:'플리커 회로', ok:false},
     {label:'Y-Δ 기동 회로', ok:false},{label:'타이머 회로', ok:false}],
    story:'TV 퀴즈쇼 버저의 원리예요. 래더를 읽어보세요!',
-   hint:'"먼저 들어온 입력이 우선"이라는 뜻의 이름이에요.',
+   hint:'먼저 켜진 쪽이 상대 회로에 무엇을 하는지 래더에서 찾아보세요. 그 성질이 그대로 이름이 됐어요.',
    explain:'선입력 우선 회로예요. 먼저 켜진 램프의 b접점이 상대 회로를 끊어서, 나중에 눌러도 소용없어요. 인터록의 응용이에요.'},
   {q:'이 래더에서 컨베이어는 언제 정지할까요?', svg:'ctu', opts:[
     {label:'센서가 5번 감지되면', ok:true},{label:'5초가 지나면', ok:false},
@@ -1388,7 +1398,7 @@ const APP_Q = [
     {label:'교번(플립플롭) 회로', ok:true},{label:'인터록 회로', ok:false},
     {label:'자기유지 회로', ok:false},{label:'주회로', ok:false}],
    story:'마지막 문제! 버튼 하나로 켜고 끄는 스마트한 회로예요.',
-   hint:'"번갈아 바뀐다"는 뜻의 이름이에요.',
+   hint:'누를 때마다 결과가 반대로 바뀌어요. 나머지 셋(인터록·자기유지·주회로)은 이런 동작을 하지 않아요.',
    explain:'교번(플립플롭) 회로예요. 누를 때마다 상태가 반전돼요. PLC에선 양변환 접점(-|P|-)과 내부릴레이 M을 조합해 만들어요.'},
 ];
 function buildAppStep(){
