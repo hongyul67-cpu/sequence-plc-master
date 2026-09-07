@@ -162,16 +162,10 @@
       </div>
       <div class="mode-card" onclick="goBoard()">
         <div class="num">선생님용</div>
-        <div class="title">🖥️ 수업 슬라이드</div>
-        <div class="desc">전자칠판·프로젝터로 앞에서 끌고 가는 화면. 요점 → 발문 → 퀴즈 → 정답을 하나씩 열어요.</div>
+        <div class="title">📽️ 수업 슬라이드 열기</div>
+        <div class="desc">교실 앞 큰 화면으로 끌고 가는 슬라이드. 요점 → 발문 → 퀴즈 → 정답을 하나씩 열어요.</div>
       </div>
     </div>
-  </div>
-
-  <!-- 수업 슬라이드(전자칠판) — 예전 board.html 이 여기로 들어왔습니다 -->
-  <div id="screen-board" class="panel hidden">
-    <div class="topbar"><button class="btn secondary" onclick="goStart()">← 단계 선택</button></div>
-    <div id="boardHome"></div>
   </div>
 
   <div id="screen-mode" class="panel hidden">
@@ -225,9 +219,10 @@
 <script src="https://hongyul67-cpu.github.io/links/collector.js" data-tool="시퀀스PLC 학습게임" data-max-num="40"></script>
 
 <script src="https://hongyul67-cpu.github.io/links/rank.js" data-tool="시퀀스·PLC 기초" data-pace="class"></script>
-<!-- 수업 슬라이드(전자칠판) — 원고는 lesson.js, 화면은 공용 board.js -->
+<!-- 수업 슬라이드 — 원고(lesson.js)는 이 저장소 것, 화면(board-pro.js)은 links 의 공용 파일이다.
+     저장소에 사본을 두지 않는다. 화면을 고쳐야 하면 links 저장소에서 고친다. -->
 <script src="lesson.js"></script>
-<script src="board.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script>
 /* ── 시퀀스 · PLC 기초 — 랭킹전 + 생기부 키워드 ──
    · 랭킹: 같은 data-tool 을 쓰는 도구끼리 RP(랭크 포인트)가 하나로 쌓인다.
@@ -535,22 +530,34 @@ const SYMBOLS = {
 const SYM_KEYS = Object.keys(SYMBOLS);
 
 /* ============ 화면 전환 & 공통 엔진 ============ */
-function showScreen(id){ ['screen-start','screen-mode','screen-board'].forEach(s=> document.getElementById(s).classList.toggle('hidden', s!==id)); }
+function showScreen(id){ ['screen-start','screen-mode'].forEach(s=> document.getElementById(s).classList.toggle('hidden', s!==id)); }
 function goStart(){ showScreen('screen-start'); renderStartProgress(); }
 
-/* 수업 슬라이드 — 예전 board.html 을 이 안으로 들여왔다.
-   원고는 lesson.js, 화면은 board.js(모든 도구가 같은 파일)가 담당한다. */
-let boardReady=false;
+/* 수업 슬라이드 — 원고는 lesson.js, 화면은 links 의 공용 board-pro.js 다.
+   학생용 게임(8단계)은 그대로 두고, 같은 순서를 교실 앞 화면용으로 한 벌 더 연다. */
 function goBoard(){
-  showScreen('screen-board');
-  window.scrollTo(0,0);
-  if(boardReady) return;
-  const el=document.getElementById('boardHome');
-  if(!window.Board||!(window.LESSON||[]).length){
-    el.innerHTML='<p class="desc">수업자료를 불러오지 못했습니다.</p>'; return;
+  if(!window.BoardPro || !(window.LESSON||[]).length){
+    alert('수업자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return;
   }
-  Board.home(el,{hint:'학생용 게임의 8단계와 순서를 똑같이 맞췄습니다. 요점 안의 <b>파란 빈칸</b>은 눌러야 답이 보여요 — 학생에게 먼저 맞혀 보게 하세요.'});
-  boardReady=true;
+  const ALL=window.LESSON, UN=window.UNITS||[];
+  const menu = UN.map(U=>({
+    icon:'⚡', title:U.name,
+    desc:'슬라이드 '+U.idx.length+'장 · '+ALL[U.idx[0]].t,
+    run:{ kind:'lesson', deck:U.idx.map(i=>ALL[i]) }
+  }));
+  menu.push({ icon:'📚', wide:true, title:'전체 이어서 ('+ALL.length+'장)',
+              desc:'제어반 배선부터 응용 회로까지 순서대로 진행합니다.',
+              run:{ kind:'lesson', deck:ALL } });
+  menu.push({ icon:'⬜', wide:true, title:'빈 칠판',
+              desc:'슬라이드 없이 판서만. 회로를 직접 그려 설명할 때.',
+              run:{ kind:'blank' } });
+
+  BoardPro.open({
+    title:'📽️ 시퀀스 · PLC 기초 · 수업 슬라이드',
+    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
+        '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다 — 학생에게 먼저 맞혀 보게 하세요.',
+    menu: menu
+  });
 }
 
 let curStage=0, stepIdx=0, doneSet=new Set(), qLock=false, totalSteps=8;
