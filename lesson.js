@@ -8,71 +8,16 @@
 
 var HOME = 'https://hongyul67-cpu.github.io/sequence-plc-master/';
 
-var C = { ink:'#111827', dim:'#6b7280', red:'#dc2626', blue:'#2563eb',
-          green:'#059669', gold:'#b45309', pu:'#7c3aed' };
-
-function svg(w, h, body){
-  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-height:38vh" '
-       + 'xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">'
-       + '<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">'
-       + '<path d="M0,0 L8,3 L0,6 z" fill="' + C.ink + '"/></marker></defs>' + body + '</svg>';
-}
-function tx(x, y, s, o){
-  o = o || {};
-  return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 13) + '" fill="'
-       + (o.c || C.ink) + '" text-anchor="' + (o.a || 'start') + '"'
-       + (o.b ? ' font-weight="700"' : '') + '>' + s + '</text>';
-}
-function box(x, y, w, h, fill, stroke){
-  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="'
-       + (fill || '#f3f4f6') + '" stroke="' + (stroke || C.dim) + '" stroke-width="1.6"/>';
-}
-/* 래더용 조각 ─ a접점(열린 접점) */
-function ctA(x, y, label, c){
-  c = c || C.ink;
-  return '<line x1="' + (x-9) + '" y1="' + (y-13) + '" x2="' + (x-9) + '" y2="' + (y+13) + '" stroke="' + c + '" stroke-width="2.6"/>'
-       + '<line x1="' + (x+9) + '" y1="' + (y-13) + '" x2="' + (x+9) + '" y2="' + (y+13) + '" stroke="' + c + '" stroke-width="2.6"/>'
-       + tx(x, y - 20, label, {a:'middle', size:12.5, b:1, c:c});
-}
-/* b접점(닫힌 접점 — 사선) */
-function ctB(x, y, label, c){
-  c = c || C.ink;
-  return ctA(x, y, label, c)
-       + '<line x1="' + (x-8) + '" y1="' + (y+13) + '" x2="' + (x+8) + '" y2="' + (y-13) + '" stroke="' + c + '" stroke-width="2.2"/>';
-}
-/* 코일 */
-function coil(x, y, label, c){
-  c = c || C.blue;
-  return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="none" stroke="' + c + '" stroke-width="2.6"/>'
-       + tx(x, y + 5, label, {a:'middle', size:12, b:1, c:c});
-}
-function wire(x1, y1, x2, y2){
-  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + C.ink + '" stroke-width="2"/>';
-}
+/* 그림 — figs.js(이 저장소) + links/fig.js(공용). index.html 이 lesson.js 보다 먼저 부른다.
+   배우기 화면(index.html 「먼저 배우기」)과 이 슬라이드가 같은 그림을 쓴다 (2026-09-30 그림07).
+   예전 슬라이드 그림은 흰 바탕이 없어 공용 뷰어의 어두운 그림 칸에서 글자가 안 보였다. */
+function fig(k){ return (window.FIG && window.FIGS && FIGS[k]) ? FIG.svgOf(k) : ''; }
+function figCap(k){ return (window.FIG && window.FIGS && FIGS[k]) ? FIG.cap(k) : ''; }
 
 var RAW = [
 {
   u:'1 · 제어반 배선', t:'시퀀스 제어 — 정해진 순서대로 간다',
-  svg: svg(520, 240,
-    box(30, 40, 200, 90, '#eff6ff', C.blue) +
-    tx(130, 62, '시퀀스 제어', {a:'middle', size:16, b:1, c:C.blue}) +
-    tx(130, 86, '미리 정해 놓은 순서대로', {a:'middle', size:12.5}) +
-    tx(130, 106, '차례차례 진행', {a:'middle', size:12.5}) +
-    tx(130, 124, '세탁기 · 신호등 · 컨베이어', {a:'middle', size:11.5, c:C.dim}) +
-    box(290, 40, 200, 90, '#f0fdf4', C.green) +
-    tx(390, 62, '피드백(서보) 제어', {a:'middle', size:16, b:1, c:C.green}) +
-    tx(390, 86, '결과를 되돌려 비교하고', {a:'middle', size:12.5}) +
-    tx(390, 106, '오차를 줄여 나감', {a:'middle', size:12.5}) +
-    tx(390, 124, '위치 · 속도 · 온도 제어', {a:'middle', size:11.5, c:C.dim}) +
-    '<line x1="60" y1="168" x2="140" y2="168" stroke="' + C.blue + '" stroke-width="2.4" marker-end="url(#ar)"/>' +
-    '<line x1="150" y1="168" x2="230" y2="168" stroke="' + C.blue + '" stroke-width="2.4" marker-end="url(#ar)"/>' +
-    tx(100, 160, '①', {a:'middle', size:12, b:1, c:C.blue}) +
-    tx(190, 160, '②', {a:'middle', size:12, b:1, c:C.blue}) +
-    '<path d="M330,168 L440,168" stroke="' + C.green + '" stroke-width="2.4" marker-end="url(#ar)"/>' +
-    '<path d="M440,180 Q385,206 330,180" fill="none" stroke="' + C.green + '" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar)"/>' +
-    tx(385, 202, '되먹임', {a:'middle', size:11.5, c:C.green}) +
-    box(30, 214, 460, 22, '#f9fafb', C.dim) +
-    tx(260, 230, '자동화 설비의 기본은 시퀀스 — 순서를 어떻게 짜느냐가 전부다', {a:'middle', size:12.5, b:1})),
+  svg: fig('seq-fb'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'앞 단계가 끝나야 다음 단계로 넘어간다',
   pts:[
     '{{시퀀스}} 제어란 <b>미리 정해 놓은 순서</b>에 따라 각 단계를 차례차례 진행시키는 제어다.',
@@ -92,21 +37,8 @@ var RAW = [
 
 {
   u:'1 · 제어반 배선', t:'전기 기호 — 이 여덟 개면 도면이 읽힌다',
-  svg: svg(520, 255,
-    (function(){
-      var s = [['PB', '누름버튼', C.ink], ['MC', '전자접촉기', C.blue], ['EOCR', '과부하계전기', C.red],
-               ['PL', '표시등', C.gold], ['LS', '리밋스위치', C.green], ['TR', '타이머', C.pu],
-               ['CR', '보조릴레이', C.blue], ['MCCB', '배선용 차단기', C.red]], o = '';
-      for(var i = 0; i < 8; i++){
-        var x = 18 + (i % 4) * 124, y = 30 + Math.floor(i / 4) * 92;
-        o += box(x, y, 112, 74, '#f9fafb', s[i][2]);
-        o += tx(x + 56, y + 32, s[i][0], {a:'middle', b:1, size:19, c:s[i][2]});
-        o += tx(x + 56, y + 57, s[i][1], {a:'middle', size:12, c:C.dim});
-      }
-      return o;
-    })() +
-    tx(260, 236, 'a접점 = 평소 열림(누르면 통함)   ·   b접점 = 평소 닫힘(누르면 끊김)',
-       {a:'middle', size:15, b:1, c:C.gold})),
+  svg: fig('sym-device'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('sym-contact'), cap2: figCap('sym-contact'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'현장 도면은 이 기호들의 조합으로만 되어 있다',
   pts:[
     '<b>PB</b> 누름버튼 · <b>MC</b> 전자접촉기(모터를 켜고 끄는 큰 스위치) · <b>EOCR/THR</b> 과부하계전기(모터를 지킨다).',
@@ -126,26 +58,8 @@ var RAW = [
 
 {
   u:'1 · 제어반 배선', t:'a접점과 b접점 — 평소 상태가 다르다',
-  svg: svg(520, 250,
-    box(40, 40, 200, 100, '#eff6ff', C.blue) +
-    tx(140, 62, 'a 접점 (NO)', {a:'middle', size:16, b:1, c:C.blue}) +
-    '<line x1="70" y1="92" x2="110" y2="92" stroke="' + C.ink + '" stroke-width="2"/>' +
-    '<line x1="112" y1="94" x2="146" y2="78" stroke="' + C.ink + '" stroke-width="2"/>' +
-    '<line x1="170" y1="92" x2="210" y2="92" stroke="' + C.ink + '" stroke-width="2"/>' +
-    tx(140, 116, '평소 열림 → 누르면 닫힘', {a:'middle', size:12.5}) +
-    tx(140, 134, 'Arbeit (일하다)', {a:'middle', size:11.5, c:C.dim}) +
-    box(280, 40, 200, 100, '#fee2e2', C.red) +
-    tx(380, 62, 'b 접점 (NC)', {a:'middle', size:16, b:1, c:C.red}) +
-    '<line x1="310" y1="92" x2="350" y2="92" stroke="' + C.ink + '" stroke-width="2"/>' +
-    '<line x1="350" y1="92" x2="410" y2="92" stroke="' + C.ink + '" stroke-width="2"/>' +
-    '<line x1="368" y1="92" x2="392" y2="74" stroke="' + C.ink + '" stroke-width="2"/>' +
-    tx(380, 116, '평소 닫힘 → 누르면 열림', {a:'middle', size:12.5}) +
-    tx(380, 134, 'Break (끊다)', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 156, 460, 42, '#fef3c7', C.gold) +
-    tx(260, 174, '비상정지는 반드시 b접점으로 만든다', {a:'middle', size:14, b:1, c:C.gold}) +
-    tx(260, 192, '선이 끊어져도 설비가 멈추도록 — 안전 쪽으로 고장나야 한다', {a:'middle', size:12, c:C.dim}) +
-    box(30, 208, 460, 34, '#f0fdf4', C.green) +
-    tx(260, 229, 'c 접점 = a와 b를 함께 가진 전환 접점', {a:'middle', size:13, b:1, c:C.green})),
+  svg: fig('ab'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('failsafe'), cap2: figCap('failsafe'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'힘을 주지 않은 평상시 상태로 이름이 정해진다',
   pts:[
     '{{a접점}}은 평소에 <b>열려</b> 있다가(Normally Open) 힘을 주면 닫힌다. Arbeit(일하다)에서 온 이름이다.',
@@ -165,21 +79,7 @@ var RAW = [
 
 {
   u:'2 · 회로 실습', t:'AND 는 직렬, OR 는 병렬',
-  svg: svg(520, 250,
-    /* AND */
-    wire(40, 60, 90, 60) + ctA(105, 60, 'PB1') + wire(120, 60, 165, 60) + ctA(180, 60, 'PB2') +
-    wire(195, 60, 236, 60) + coil(250, 60, 'PL') + wire(264, 60, 300, 60) +
-    tx(320, 52, 'AND — 둘 다 눌러야 켜진다', {size:14.5, b:1, c:C.blue}) +
-    tx(320, 74, '직렬로 잇는다', {size:12.5, c:C.dim}) +
-    /* OR */
-    wire(40, 150, 90, 150) + ctA(105, 150, 'PB1') + wire(120, 150, 236, 150) +
-    wire(90, 150, 90, 195) + wire(90, 195, 90, 195) +
-    ctA(105, 195, 'PB2') + wire(120, 195, 165, 195) + wire(165, 195, 165, 150) +
-    wire(90, 150, 90, 195) +
-    coil(250, 150, 'PL') + wire(264, 150, 300, 150) +
-    tx(320, 142, 'OR — 하나만 눌러도 켜진다', {size:14.5, b:1, c:C.green}) +
-    tx(320, 164, '병렬로 잇는다', {size:12.5, c:C.dim}) +
-    tx(260, 232, 'NOT 은 b접점 하나면 된다 — 누르면 꺼진다', {a:'middle', size:14.5, b:1, c:C.red})),
+  svg: fig('and-or'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'논리 회로는 결국 선을 나란히 잇느냐, 갈라 잇느냐의 문제다',
   pts:[
     '<b>AND</b>는 <b>직렬</b> — 접점을 <b>한 줄로</b> 이으면 <b>둘 다</b> 눌러야 동작한다.',
@@ -199,27 +99,8 @@ var RAW = [
 
 {
   u:'2 · 회로 실습', t:'전자밸브 — 전기로 공기 길을 바꾼다',
-  svg: svg(520, 250,
-    '<rect x="120" y="60" width="70" height="60" fill="#fff" stroke="' + C.ink + '" stroke-width="2"/>' +
-    '<rect x="190" y="60" width="70" height="60" fill="#fff" stroke="' + C.ink + '" stroke-width="2"/>' +
-    '<line x1="130" y1="112" x2="180" y2="68" stroke="' + C.blue + '" stroke-width="2"/>' +
-    '<line x1="200" y1="90" x2="250" y2="90" stroke="' + C.green + '" stroke-width="2"/>' +
-    '<rect x="86" y="72" width="34" height="36" fill="#dbeafe" stroke="' + C.blue + '" stroke-width="2"/>' +
-    '<line x1="88" y1="106" x2="118" y2="74" stroke="' + C.blue + '" stroke-width="2"/>' +
-    tx(103, 128, 'SOL', {a:'middle', size:12, b:1, c:C.blue}) +
-    '<path d="M260,76 q14,14 0,28 q-14,-14 0,-28" fill="none" stroke="' + C.ink + '" stroke-width="2"/>' +
-    tx(276, 128, '스프링', {a:'middle', size:11.5, c:C.dim}) +
-    tx(190, 44, '5포트 2위치 편솔 밸브', {a:'middle', size:13.5, b:1}) +
-    box(320, 56, 170, 70, '#f0fdf4', C.green) +
-    tx(405, 76, '초기 위치 = b', {a:'middle', size:13, b:1, c:C.green}) +
-    tx(405, 98, '솔레노이드 여자 → a', {a:'middle', size:12.5}) +
-    tx(405, 116, '전기 끊기면 스프링이 복귀', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 148, 460, 42, '#eff6ff', C.blue) +
-    tx(260, 166, '포트 수 = 공기가 드나드는 구멍 수 (파일럿 포트는 세지 않는다)', {a:'middle', size:12.5, b:1, c:C.blue}) +
-    tx(260, 184, '위치 수 = 밸브가 가질 수 있는 상태 수 (네모 칸의 개수)', {a:'middle', size:12, c:C.dim}) +
-    box(30, 200, 460, 42, '#f9fafb', C.dim) +
-    tx(260, 218, '직동형 — 솔레노이드가 직접 스풀을 민다', {a:'middle', size:12.5, b:1}) +
-    tx(260, 236, '파일럿작동형 — 솔레노이드가 파일럿 공압을 유도해 스풀을 민다', {a:'middle', size:12, c:C.dim})),
+  svg: fig('valve52'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('sol-single-double'), cap2: figCap('sol-single-double'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'전기 신호를 공기 흐름으로 바꿔 주는 부품',
   pts:[
     '<b>전자밸브</b>는 방향변환밸브와 솔레노이드를 합친 것으로, 흔히 {{솔레노이드 밸브}}라 부른다.',
@@ -240,22 +121,8 @@ var RAW = [
 
 {
   u:'3 · 자기유지 · 정역', t:'손을 떼도 계속 돌게 — 자기유지',
-  svg: svg(520, 255,
-    wire(35, 70, 75, 70) + ctA(90, 70, 'PB-ON') + wire(105, 70, 150, 70) +
-    ctB(168, 70, 'PB-OFF', C.red) + wire(183, 70, 230, 70) +
-    ctB(250, 70, 'EOCR', C.red) + wire(265, 70, 310, 70) +
-    coil(326, 70, 'MC') + wire(340, 70, 385, 70) +
-    /* 자기유지 가지 */
-    wire(75, 70, 75, 128) + ctA(90, 128, 'MC', C.green) + wire(105, 128, 150, 128) +
-    wire(150, 128, 150, 70) +
-    tx(400, 66, '← 여기서 손을 떼도', {size:12.5, c:C.dim}) +
-    tx(400, 132, '← MC 자기 접점이', {size:12.5, c:C.green, b:1}) +
-    tx(400, 152, '   전기를 계속 물고 있다', {size:12.5, c:C.green}) +
-    box(25, 178, 470, 64, '#fff7ed', C.gold) +
-    tx(260, 202, '인터록 — 정회전 MC의 b접점을 역회전 회로에 직렬로 넣는다',
-       {a:'middle', b:1, size:15.5, c:C.gold}) +
-    tx(260, 226, '둘이 동시에 켜지면 3상이 단락된다 — 인터록은 선택이 아니라 필수',
-       {a:'middle', size:13, c:C.red})),
+  svg: fig('self-hold'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('fwd-rev'), cap2: figCap('fwd-rev'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'MC 자기 접점을 기동 버튼과 병렬로 넣는 것 — 이것이 자기유지다',
   pts:[
     '<b>자기유지</b>는 <b>자기(MC) a접점을 기동 버튼과 병렬</b>로 넣는 것이다. 한 번 켜지면 그 접점이 전기를 <b>계속 물고 있어</b> 손을 떼도 유지된다.',
@@ -275,31 +142,8 @@ var RAW = [
 
 {
   u:'3 · 자기유지 · 정역', t:'인터록 — 둘이 동시에 켜지면 큰일 난다',
-  svg: svg(520, 245,
-    '<line x1="60" y1="40" x2="60" y2="210" stroke="' + C.red + '" stroke-width="2.4"/>' +
-    '<line x1="460" y1="40" x2="460" y2="210" stroke="' + C.blue + '" stroke-width="2.4"/>' +
-    '<line x1="60" y1="80" x2="150" y2="80" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    '<line x1="152" y1="82" x2="182" y2="66" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    tx(167, 58, '정회전 PB', {a:'middle', size:11, c:C.dim}) +
-    '<line x1="200" y1="80" x2="270" y2="80" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    '<line x1="272" y1="80" x2="320" y2="80" stroke="' + C.red + '" stroke-width="2.4"/>' +
-    '<line x1="286" y1="80" x2="306" y2="64" stroke="' + C.red + '" stroke-width="2.4"/>' +
-    tx(296, 56, 'MC2 b접점', {a:'middle', size:11, b:1, c:C.red}) +
-    '<circle cx="380" cy="80" r="14" fill="none" stroke="' + C.ink + '" stroke-width="2"/>' +
-    tx(380, 85, 'MC1', {a:'middle', size:11, b:1}) +
-    '<line x1="394" y1="80" x2="460" y2="80" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    '<line x1="60" y1="160" x2="150" y2="160" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    '<line x1="152" y1="162" x2="182" y2="146" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    tx(167, 138, '역회전 PB', {a:'middle', size:11, c:C.dim}) +
-    '<line x1="200" y1="160" x2="270" y2="160" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    '<line x1="272" y1="160" x2="320" y2="160" stroke="' + C.red + '" stroke-width="2.4"/>' +
-    '<line x1="286" y1="160" x2="306" y2="144" stroke="' + C.red + '" stroke-width="2.4"/>' +
-    tx(296, 136, 'MC1 b접점', {a:'middle', size:11, b:1, c:C.red}) +
-    '<circle cx="380" cy="160" r="14" fill="none" stroke="' + C.ink + '" stroke-width="2"/>' +
-    tx(380, 165, 'MC2', {a:'middle', size:11, b:1}) +
-    '<line x1="394" y1="160" x2="460" y2="160" stroke="' + C.ink + '" stroke-width="1.8"/>' +
-    box(30, 218, 460, 24, '#fef2f2', C.red) +
-    tx(260, 235, '서로 상대의 b접점을 물려 둔다 — 하나가 켜지면 다른 쪽은 못 켜진다', {a:'middle', size:12.5, b:1, c:C.red})),
+  svg: fig('interlock'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('fwd-rev'), cap2: figCap('fwd-rev'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'정회전과 역회전이 동시에 켜지면 전원이 단락된다',
   pts:[
     '모터의 정회전과 역회전이 <b>동시에</b> 켜지면 전원이 {{단락}}(합선)돼 큰 사고가 난다.',
@@ -319,18 +163,8 @@ var RAW = [
 
 {
   u:'4 · 래더 · PLC', t:'래더 다이어그램 — 왼쪽에서 오른쪽으로 읽는다',
-  svg: svg(520, 250,
-    '<line x1="45" y1="34" x2="45" y2="180" stroke="' + C.ink + '" stroke-width="3.4"/>' +
-    '<line x1="450" y1="34" x2="450" y2="180" stroke="' + C.ink + '" stroke-width="3.4"/>' +
-    tx(45, 24, '왼쪽 모선', {a:'middle', size:12, c:C.dim}) +
-    tx(450, 24, '오른쪽 모선', {a:'middle', size:12, c:C.dim}) +
-    wire(45, 70, 105, 70) + ctA(120, 70, 'P00') + wire(135, 70, 200, 70) +
-    ctB(218, 70, 'P01', C.red) + wire(233, 70, 400, 70) + coil(420, 70, 'P20') + wire(434, 70, 450, 70) +
-    wire(45, 140, 105, 140) + ctA(120, 140, 'P20', C.green) + wire(135, 140, 200, 140) +
-    wire(200, 140, 200, 70) +
-    tx(260, 208, '접점은 왼쪽에 · 코일은 오른쪽 끝에 — 순서를 바꾸면 안 된다',
-       {a:'middle', size:15.5, b:1, c:C.gold}) +
-    tx(260, 236, '한 줄(렁)을 위에서 아래로 차례로 실행한다', {a:'middle', size:13.5, c:C.dim})),
+  svg: fig('ladder-read'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('relay-ladder'), cap2: figCap('relay-ladder'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'왼쪽 모선에서 시작해 접점을 지나 오른쪽 코일로 — 물이 흐르듯 읽는다',
   pts:[
     '<b>래더</b>는 사다리처럼 생겼다 해서 붙은 이름이다. <b>왼쪽 모선 → 접점 → 코일 → 오른쪽 모선</b> 순서로 읽는다.',
@@ -338,7 +172,7 @@ var RAW = [
     '한 줄을 <b>렁(rung)</b>이라 하고, PLC는 <b>위에서 아래로 한 줄씩</b> 실행한다.',
     '릴레이 회로를 그대로 옮길 수 있어 <b>현장 기술자가 바로 익힐 수 있게</b> 만든 것이 래더다.',
     'PLC가 좋은 이유 — <b>배선을 바꾸지 않고 프로그램만 고치면</b> 동작이 바뀐다.',
-    '자기유지도 래더로 똑같이 그린다 — <b>출력 접점(P20)을 기동 접점과 병렬</b>로 넣는다.'
+    '자기유지도 래더로 똑같이 그린다 — <b>출력 접점(Y0)을 기동 접점과 병렬</b>로 넣는다.'
   ],
   ask:'래더에서 코일을 가운데 두고 그 뒤에 접점을 그리면 왜 안 될까요?',
   ansq:'래더 다이어그램에서 코일이 놓이는 자리는?',
@@ -350,25 +184,8 @@ var RAW = [
 
 {
   u:'4 · 래더 · PLC', t:'타이머 — 켜짐 지연과 꺼짐 지연',
-  svg: svg(520, 250,
-    tx(60, 46, '입력', {size:12.5, b:1}) +
-    '<path d="M100,52 L100,36 L200,36 L200,52 L320,52" fill="none" stroke="' + C.ink + '" stroke-width="2.4"/>' +
-    tx(60, 108, 'ON 지연', {size:12.5, b:1, c:C.blue}) +
-    '<path d="M100,114 L140,114 L140,98 L200,98 L200,114 L320,114" fill="none" stroke="' + C.blue + '" stroke-width="2.4"/>' +
-    '<line x1="100" y1="122" x2="140" y2="122" stroke="' + C.blue + '" stroke-width="1.4" marker-end="url(#ar)"/>' +
-    tx(120, 136, 't', {a:'middle', size:11.5, c:C.blue}) +
-    tx(60, 174, 'OFF 지연', {size:12.5, b:1, c:C.green}) +
-    '<path d="M100,180 L100,164 L240,164 L240,180 L320,180" fill="none" stroke="' + C.green + '" stroke-width="2.4"/>' +
-    '<line x1="200" y1="188" x2="240" y2="188" stroke="' + C.green + '" stroke-width="1.4" marker-end="url(#ar)"/>' +
-    tx(220, 202, 't', {a:'middle', size:11.5, c:C.green}) +
-    box(340, 40, 150, 150, '#eff6ff', C.blue) +
-    tx(415, 62, 'TON', {a:'middle', size:15, b:1, c:C.blue}) +
-    tx(415, 82, '켜지고 t 뒤 동작', {a:'middle', size:11.5}) +
-    tx(415, 112, 'TOFF', {a:'middle', size:15, b:1, c:C.green}) +
-    tx(415, 132, '꺼지고 t 뒤 해제', {a:'middle', size:11.5}) +
-    tx(415, 162, '설정값 · 현재값', {a:'middle', size:12, b:1, c:C.dim}) +
-    box(30, 212, 460, 32, '#f9fafb', C.dim) +
-    tx(260, 232, '타이머·카운터의 설정값과 현재값은 데이터 메모리(RAM)에 저장된다', {a:'middle', size:12, b:1})),
+  svg: fig('timer-chart'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('ctu-chart'), cap2: figCap('ctu-chart'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'시간을 다루는 순간 회로가 살아 움직인다',
   pts:[
     '<b>온 딜레이(TON)</b> — 입력이 켜지고 <b>설정 시간이 지난 뒤</b> 출력이 켜진다. 가장 많이 쓴다.',
@@ -389,30 +206,7 @@ var RAW = [
 
 {
   u:'5 · 주회로 배선', t:'제어회로와 주회로는 다른 길이다',
-  svg: svg(520, 255,
-    tx(120, 28, '주회로 (동력)', {a:'middle', b:1, size:16, c:C.red}) +
-    (function(){
-      var o = '', L = ['R', 'S', 'T'];
-      for(var i = 0; i < 3; i++){
-        var x = 78 + i * 42;
-        o += '<line x1="' + x + '" y1="42" x2="' + x + '" y2="210" stroke="' + C.red + '" stroke-width="2.4"/>';
-        o += tx(x, 38, L[i], {a:'middle', size:13, b:1, c:C.red});
-      }
-      return o;
-    })() +
-    box(64, 62, 112, 26, '#fef2f2', C.red) + tx(120, 80, 'MCCB', {a:'middle', size:13, b:1}) +
-    box(64, 104, 112, 26, '#fef2f2', C.red) + tx(120, 122, 'MC 주접점', {a:'middle', size:13, b:1}) +
-    box(64, 146, 112, 26, '#fef2f2', C.red) + tx(120, 164, 'EOCR', {a:'middle', size:13, b:1}) +
-    '<circle cx="120" cy="200" r="18" fill="none" stroke="' + C.red + '" stroke-width="2.4"/>' +
-    tx(120, 205, 'M', {a:'middle', size:15, b:1, c:C.red}) +
-    tx(120, 238, '3상 380V — 굵은 선', {a:'middle', size:12.5, c:C.dim}) +
-    tx(360, 28, '제어회로 (신호)', {a:'middle', b:1, size:16, c:C.blue}) +
-    box(240, 46, 240, 174, '#eff6ff', C.blue) +
-    tx(360, 80, '버튼 · 릴레이 · 타이머', {a:'middle', size:14}) +
-    tx(360, 108, '단상 220V 또는 DC 24V', {a:'middle', size:14}) +
-    tx(360, 140, '가는 선 — 전류가 작다', {a:'middle', size:13.5, c:C.dim}) +
-    tx(360, 176, 'MC 코일을 켜고 끄는 일만 한다', {a:'middle', size:13.5, b:1, c:C.blue}) +
-    tx(360, 204, '정역 = 3상 중 두 선을 바꿔 넣는다', {a:'middle', size:13, c:C.red, b:1})),
+  svg: fig('main-ctrl'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'제어회로는 신호만, 주회로는 실제 힘 — 굵기부터 다르다',
   pts:[
     '<b>주회로(동력회로)</b>는 모터로 실제 전류가 흐르는 길이다 — <b>3상 380V</b>, 선이 굵다.',
@@ -432,28 +226,8 @@ var RAW = [
 
 {
   u:'6 · PLC 기본', t:'PLC 속은 이렇게 돌아간다 — 스캔',
-  svg: svg(520, 250,
-    (function(){
-      var st = [['① 입력 읽기', '센서 상태를 한꺼번에 저장'],
-                ['② 연산', '프로그램을 위에서 아래로'],
-                ['③ 출력 갱신', '결과를 한꺼번에 내보냄']], o = '';
-      for(var i = 0; i < 3; i++){
-        var x = 26 + i * 158;
-        o += box(x, 40, 144, 86, '#eff6ff', C.blue);
-        o += tx(x + 72, 70, st[i][0], {a:'middle', b:1, size:15, c:C.blue});
-        o += tx(x + 72, 98, st[i][1], {a:'middle', size:11.5, c:C.dim});
-      }
-      return o;
-    })() +
-    '<path d="M172,83 L180,83 M330,83 L338,83" stroke="' + C.ink + '" stroke-width="2" marker-end="url(#ar)"/>' +
-    '<path d="M470,83 L494,83 L494,150 L26,150 L26,83 L18,83" fill="none" stroke="' + C.green
-      + '" stroke-width="2" marker-end="url(#ar)"/>' +
-    tx(260, 168, '이 한 바퀴를 계속 되풀이한다 — 한 바퀴 도는 시간이 스캔 타임',
-       {a:'middle', size:14.5, b:1, c:C.green}) +
-    box(25, 186, 470, 56, '#fff7ed', C.gold) +
-    tx(260, 210, '입력이 바뀌어도 그 줄이 실행될 때 반영된다', {a:'middle', b:1, size:15, c:C.gold}) +
-    tx(260, 232, '아주 짧은 신호는 놓칠 수 있어 — 그럴 땐 인터럽트나 래치를 쓴다',
-       {a:'middle', size:12.5, c:C.dim})),
+  svg: fig('scan'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('scan-miss'), cap2: figCap('scan-miss'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'입력을 한꺼번에 읽고, 계산하고, 한꺼번에 내보낸다 — 이걸 쉬지 않고 반복',
   pts:[
     'PLC는 <b>입력 읽기 → 연산 → 출력 갱신</b>을 <b>쉬지 않고 되풀이</b>한다. 한 바퀴가 <b>1 스캔</b>이다.',
@@ -474,25 +248,7 @@ var RAW = [
 
 {
   u:'6 · PLC 기본', t:'PLC 란 — 릴레이 제어반을 대신한다',
-  svg: svg(520, 245,
-    box(30, 40, 190, 110, '#fee2e2', C.red) +
-    tx(125, 62, '예전 — 릴레이 제어반', {a:'middle', size:13.5, b:1, c:C.red}) +
-    (function(){ var o='';
-      for(var i=0;i<3;i++) for(var j=0;j<4;j++)
-        o += '<rect x="' + (50+j*38) + '" y="' + (76+i*22) + '" width="28" height="16" fill="#fff" stroke="' + C.dim + '"/>';
-      return o; })() +
-    tx(125, 144, '바꾸려면 배선을 다시', {a:'middle', size:11.5, c:C.dim}) +
-    '<line x1="230" y1="95" x2="280" y2="95" stroke="' + C.ink + '" stroke-width="2.4" marker-end="url(#ar)"/>' +
-    box(292, 40, 198, 110, '#f0fdf4', C.green) +
-    tx(391, 62, '지금 — PLC', {a:'middle', size:13.5, b:1, c:C.green}) +
-    '<rect x="330" y="76" width="120" height="52" fill="#fff" stroke="' + C.green + '" stroke-width="2"/>' +
-    tx(390, 106, 'PROGRAM', {a:'middle', size:12, b:1, c:C.green}) +
-    tx(391, 144, '바꾸려면 프로그램만', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 166, 460, 38, '#eff6ff', C.blue) +
-    tx(260, 184, '릴레이 · 타이머 · 카운터를 반도체 소자로 대체한 제어 장치', {a:'middle', size:13, b:1, c:C.blue}) +
-    tx(260, 200, '기본 시퀀스 기능에 수치 연산까지 더해 프로그램으로 제어', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 212, 460, 30, '#f9fafb', C.dim) +
-    tx(260, 232, 'Programmable Logic Controller — 프로그램 가능한 논리 제어기', {a:'middle', size:12.5, b:1})),
+  svg: fig('relay-plc'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'배선을 바꾸던 일을 프로그램 수정으로 바꿔 놓았다',
   pts:[
     '<b>PLC</b>는 제어반 안의 릴레이·타이머·{{카운터}} 기능을 <b>반도체 소자로 대체</b>한 제어 장치다.',
@@ -512,28 +268,8 @@ var RAW = [
 
 {
   u:'6 · PLC 기본', t:'입력과 출력 — 무엇이 어디에 붙나',
-  svg: svg(520, 245,
-    box(190, 60, 140, 110, '#f0fdf4', C.green) +
-    tx(260, 84, 'PLC', {a:'middle', size:17, b:1, c:C.green}) +
-    tx(260, 108, 'CPU', {a:'middle', size:13}) +
-    tx(260, 132, '스캔 반복', {a:'middle', size:12, c:C.dim}) +
-    box(30, 56, 130, 118, '#eff6ff', C.blue) +
-    tx(95, 76, '입력 (P)', {a:'middle', size:14, b:1, c:C.blue}) +
-    tx(95, 100, '누름버튼', {a:'middle', size:12}) +
-    tx(95, 120, '리밋스위치', {a:'middle', size:12}) +
-    tx(95, 140, '센서', {a:'middle', size:12}) +
-    tx(95, 160, '(신호를 준다)', {a:'middle', size:11, c:C.dim}) +
-    box(360, 56, 130, 118, '#fef3c7', C.gold) +
-    tx(425, 76, '출력 (P)', {a:'middle', size:14, b:1, c:C.gold}) +
-    tx(425, 100, '솔레노이드', {a:'middle', size:12}) +
-    tx(425, 120, '램프 · 부저', {a:'middle', size:12}) +
-    tx(425, 140, '전자접촉기', {a:'middle', size:12}) +
-    tx(425, 160, '(움직인다)', {a:'middle', size:11, c:C.dim}) +
-    '<line x1="162" y1="112" x2="188" y2="112" stroke="' + C.blue + '" stroke-width="2.4" marker-end="url(#ar)"/>' +
-    '<line x1="332" y1="112" x2="358" y2="112" stroke="' + C.gold + '" stroke-width="2.4" marker-end="url(#ar)"/>' +
-    box(30, 186, 460, 56, '#fef2f2', C.red) +
-    tx(260, 206, '입출력 할당표(I/O 리스트)를 먼저 만든다', {a:'middle', size:13.5, b:1, c:C.red}) +
-    tx(260, 226, '어느 기기가 어느 번지에 붙는지 적어 두지 않으면 프로그램을 못 짠다', {a:'middle', size:12, c:C.dim})),
+  svg: fig('plc-io'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('io-table'), cap2: figCap('io-table'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'입력은 신호를 주는 것, 출력은 실제로 움직이는 것',
   pts:[
     '<b>입력</b>에는 사람이나 설비가 <b>신호를 주는</b> 기기가 붙는다 — 누름버튼 · {{리밋스위치}} · 센서.',
@@ -553,23 +289,8 @@ var RAW = [
 
 {
   u:'7 · XG5000 래더', t:'디바이스 이름 — P M T C D',
-  svg: svg(520, 250,
-    (function(){
-      var d = [['P', '입출력 — 실제 단자에 연결', C.blue],
-               ['M', '내부 릴레이 — 프로그램 안에서만', C.green],
-               ['T', '타이머', C.gold],
-               ['C', '카운터', C.pu],
-               ['D', '데이터 — 숫자를 담는 방', C.red]], o = '';
-      for(var i = 0; i < 5; i++){
-        var y = 26 + i * 42;
-        o += box(24, y, 472, 34, '#f9fafb', d[i][2]);
-        o += tx(46, y + 23, d[i][0], {b:1, size:19, c:d[i][2]});
-        o += tx(90, y + 23, d[i][1], {size:13.5});
-      }
-      return o;
-    })() +
-    tx(260, 254, 'LOAD(시작 접점) · AND(직렬) · OR(병렬) · OUT(코일) · NOT(b접점)',
-       {a:'middle', size:13.5, b:1, c:C.gold})),
+  svg: fig('devices'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('ladder-cmd'), cap2: figCap('ladder-cmd'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'LS PLC(XG5000)는 이 다섯 글자로 거의 다 쓴다',
   pts:[
     '<b>P</b> — 입출력. <b>실제 단자에 연결된</b> 접점과 코일이다(P0000 입력, P0040 출력 …).',
@@ -589,29 +310,8 @@ var RAW = [
 
 {
   u:'7 · XG5000 래더', t:'메모리 영역 — P M T C D 를 구분한다',
-  svg: svg(520, 250,
-    box(30, 38, 460, 40, '#eff6ff', C.blue) +
-    tx(70, 63, 'P', {a:'middle', size:20, b:1, c:C.blue}) +
-    tx(280, 57, '입출력 접점 — 실제 기기가 붙는 자리', {a:'middle', size:13, b:1}) +
-    tx(280, 73, 'P0000 입력 · P0020 출력', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 84, 460, 36, '#f0fdf4', C.green) +
-    tx(70, 107, 'M', {a:'middle', size:20, b:1, c:C.green}) +
-    tx(280, 101, '보조 릴레이 — 실제 기기 없이 프로그램 안에서만 쓴다', {a:'middle', size:13, b:1}) +
-    tx(280, 116, '중간 계산 · 상태 기억', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 126, 224, 36, '#fef3c7', C.gold) +
-    tx(60, 149, 'T', {a:'middle', size:20, b:1, c:C.gold}) +
-    tx(160, 143, '타이머', {a:'middle', size:13, b:1}) +
-    tx(160, 158, '시간을 센다', {a:'middle', size:11.5, c:C.dim}) +
-    box(266, 126, 224, 36, '#ffedd5', C.hot) +
-    tx(296, 149, 'C', {a:'middle', size:20, b:1, c:C.hot}) +
-    tx(396, 143, '카운터', {a:'middle', size:13, b:1}) +
-    tx(396, 158, '횟수를 센다', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 168, 460, 36, '#f5f3ff', C.pu) +
-    tx(70, 191, 'D', {a:'middle', size:20, b:1, c:C.pu}) +
-    tx(280, 185, '데이터 레지스터 — 숫자를 담아 둔다', {a:'middle', size:13, b:1}) +
-    tx(280, 200, '설정값 · 계산 결과', {a:'middle', size:11.5, c:C.dim}) +
-    box(30, 212, 460, 32, '#f9fafb', C.dim) +
-    tx(260, 232, 'M 은 실제 배선이 없다 — 프로그램 안의 가상 릴레이라고 생각하면 된다', {a:'middle', size:12, b:1})),
+  svg: fig('m-relay'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('devices'), cap2: figCap('devices'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'번지 앞 글자만 봐도 무엇인지 알 수 있다',
   pts:[
     '<b>P</b> — {{입출력}} 접점. 실제 기기가 붙는 자리다. P0000대는 입력, P0020대는 출력처럼 나눠 쓴다.',
@@ -631,24 +331,8 @@ var RAW = [
 
 {
   u:'7 · XG5000 래더', t:'프로그램 만드는 순서 — 급하면 돌아간다',
-  svg: svg(520, 240,
-    (function(){
-      var s = [['① 동작 정하기','무엇이 언제 움직이나'],
-               ['② I/O 할당표','기기 ↔ 번지'],
-               ['③ 래더 작성','조건 → 출력'],
-               ['④ 전송·모의운전','출력 끄고 확인'],
-               ['⑤ 시운전','실제 동작 확인']], o = '';
-      for(var i = 0; i < s.length; i++){
-        var y = 42 + i * 34;
-        o += box(40, y, 440, 28, i < 2 ? '#eff6ff' : (i < 4 ? '#f0fdf4' : '#fef3c7'),
-                 i < 2 ? C.blue : (i < 4 ? C.green : C.gold));
-        o += tx(60, y + 19, s[i][0], {size:13.5, b:1});
-        o += tx(300, y + 19, s[i][1], {size:12, c:C.dim});
-      }
-      return o;
-    })() +
-    box(30, 216, 460, 22, '#fef2f2', C.red) +
-    tx(260, 232, '②를 건너뛰면 ③에서 반드시 막힌다', {a:'middle', size:12.5, b:1, c:C.red})),
+  svg: fig('io-table'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  svg2: fig('xg-flow'), cap2: figCap('xg-flow'),  /* 둘로 나눈 뒷장의 그림 */
   cap:'래더부터 그리기 시작하면 대개 다시 그리게 된다',
   pts:[
     '① 먼저 <b>동작을 말로 정리</b>한다 — "시작을 누르면 A가 전진하고, 끝에 닿으면 B가…" 처럼.',
@@ -668,23 +352,8 @@ var RAW = [
 
 {
   u:'8 · 응용 회로', t:'실기 단골 회로 세 가지',
-  svg: svg(520, 255,
-    box(22, 26, 232, 92, '#eff6ff', C.blue) +
-    tx(138, 50, '순차(시퀀스) 제어', {a:'middle', b:1, size:15.5, c:C.blue}) +
-    tx(138, 74, '①이 끝나야 ②가 시작', {a:'middle', size:13}) +
-    tx(138, 96, '앞 단계 접점을 다음 줄에 직렬로', {a:'middle', size:11.5, c:C.dim}) +
-    box(266, 26, 232, 92, '#f0fdf4', C.green) +
-    tx(382, 50, 'Y-Δ 기동', {a:'middle', b:1, size:15.5, c:C.green}) +
-    tx(382, 74, '처음엔 Y로 약하게 → Δ로 전환', {a:'middle', size:13}) +
-    tx(382, 96, '기동 전류를 1/3 로 줄인다', {a:'middle', size:11.5, c:C.dim}) +
-    box(22, 128, 476, 60, '#fff7ed', C.gold) +
-    tx(260, 152, '타이머 회로 — 일정 시간 뒤 자동으로 넘어간다', {a:'middle', b:1, size:15.5, c:C.gold}) +
-    tx(260, 176, '온딜레이(켜지고 나서 셈) / 오프딜레이(꺼지고 나서 셈) — 문제에서 어느 쪽인지 먼저 확인',
-       {a:'middle', size:12.5}) +
-    box(22, 198, 476, 46, '#fef2f2', C.red) +
-    tx(260, 226, '어떤 회로든 — 비상정지 · 인터록 · EOCR 은 반드시 들어간다',
-       {a:'middle', b:1, size:15.5, c:C.red})),
-  cap:'실기에 나오는 회로는 결국 이 세 가지의 조합이다',
+  svg: fig('y-delta'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
+  cap:figCap('y-delta'),
   pts:[
     '<b>순차 제어</b> — <b>앞 단계의 접점을 다음 줄에 직렬</b>로 넣으면 “①이 끝나야 ②”가 된다.',
     '<b>Y-Δ 기동</b> — 큰 모터는 처음부터 Δ로 걸면 <b>기동 전류가 너무 크다</b>. 처음엔 <b>Y로 약하게 돌리고</b> 타이머로 <b>Δ로 전환</b>한다. 기동 전류가 <b>1/3</b>로 준다.',
@@ -703,22 +372,7 @@ var RAW = [
 
 {
   u:'8 · 응용 회로', t:'변위단계선도 — 동작 순서를 그림으로',
-  svg: svg(520, 245,
-    tx(48, 60, 'A', {size:15, b:1, c:C.blue}) +
-    '<path d="M70,72 L130,44 L250,44 L310,72 L430,72" fill="none" stroke="' + C.blue + '" stroke-width="2.6"/>' +
-    tx(48, 130, 'B', {size:15, b:1, c:C.green}) +
-    '<path d="M70,142 L190,142 L250,114 L370,114 L430,142" fill="none" stroke="' + C.green + '" stroke-width="2.6"/>' +
-    (function(){ var o='', x=[70,130,190,250,310,370,430];
-      for(var i=0;i<x.length;i++){
-        o += '<line x1="' + x[i] + '" y1="34" x2="' + x[i] + '" y2="160" stroke="' + C.dim + '" stroke-width="1" stroke-dasharray="3 3"/>';
-        o += tx(x[i], 178, String(i+1), {a:'middle', size:12, b:1, c:C.dim});
-      }
-      return o; })() +
-    tx(250, 196, '단계 (스텝)', {a:'middle', size:12, c:C.dim}) +
-    tx(440, 48, '전진', {size:11.5, c:C.blue}) +
-    tx(440, 78, '후진', {size:11.5, c:C.dim}) +
-    box(30, 208, 460, 34, '#eff6ff', C.blue) +
-    tx(260, 229, 'A+ B+ A- B-  처럼 기호로 적으면 한 줄로 표현된다', {a:'middle', size:13, b:1, c:C.blue})),
+  svg: fig('displacement'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'가로는 단계, 세로는 실린더의 위치',
   pts:[
     '<b>변위단계선도</b>는 실린더가 <b>언제 전진하고 후진하는지</b>를 계단 그림으로 나타낸 것이다.',
@@ -739,23 +393,7 @@ var RAW = [
 
 {
   u:'8 · 응용 회로', t:'안 움직일 때 — 순서대로 짚는다',
-  svg: svg(520, 245,
-    (function(){
-      var s = [['① 전원','메인·차단기·비상정지 확인'],
-               ['② 입력 램프','버튼 눌러 PLC 램프가 켜지나'],
-               ['③ 프로그램','모니터링으로 접점이 켜지나'],
-               ['④ 출력 램프','출력 번지 램프가 켜지나'],
-               ['⑤ 부하','솔레노이드·MC·배선 확인']], o = '';
-      for(var i = 0; i < s.length; i++){
-        var y = 38 + i * 34;
-        o += box(40, y, 440, 28, '#f9fafb', C.dim);
-        o += tx(60, y + 19, s[i][0], {size:13.5, b:1, c:C.blue});
-        o += tx(300, y + 19, s[i][1], {size:12, c:C.dim});
-      }
-      return o;
-    })() +
-    box(30, 212, 460, 30, '#fef2f2', C.red) +
-    tx(260, 232, '입력 램프가 안 켜지면 프로그램은 볼 필요도 없다', {a:'middle', size:12.5, b:1, c:C.red})),
+  svg: fig('trouble'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'앞에서부터 순서대로 좁혀 가는 것이 가장 빠르다',
   pts:[
     '설비가 안 움직이면 <b>아무 데나 만지지 말고</b> 신호가 흐르는 <b>순서대로</b> 짚어 간다.',
@@ -776,25 +414,7 @@ var RAW = [
 
 {
   u:'8 · 응용 회로', t:'전기·공압 안전 — 손대기 전에',
-  svg: svg(520, 245,
-    box(30, 34, 148, 88, '#fee2e2', C.red) +
-    tx(104, 58, '⚡', {a:'middle', size:22}) +
-    tx(104, 82, '감전', {a:'middle', size:14, b:1, c:C.red}) +
-    tx(104, 104, '차단 후 검전기로 확인', {a:'middle', size:11, c:C.dim}) +
-    box(186, 34, 148, 88, '#eff6ff', C.blue) +
-    tx(260, 58, '💨', {a:'middle', size:22}) +
-    tx(260, 82, '잔압', {a:'middle', size:14, b:1, c:C.blue}) +
-    tx(260, 104, '공압 빼고 작업', {a:'middle', size:11.5, c:C.dim}) +
-    box(342, 34, 148, 88, '#fef3c7', C.gold) +
-    tx(416, 58, '🤖', {a:'middle', size:22}) +
-    tx(416, 82, '갑작스런 동작', {a:'middle', size:14, b:1, c:C.gold}) +
-    tx(416, 104, '가동부에 손 넣지 않기', {a:'middle', size:11, c:C.dim}) +
-    box(30, 136, 460, 44, '#f0fdf4', C.green) +
-    tx(260, 156, '전원을 끄고 · 잠그고 · 표지를 붙인다 (LOTO)', {a:'middle', size:14, b:1, c:C.green}) +
-    tx(260, 174, '다른 사람이 모르고 켜는 것을 막는 것이 핵심', {a:'middle', size:12, c:C.dim}) +
-    box(30, 190, 460, 52, '#f9fafb', C.dim) +
-    tx(260, 210, '시운전은 출력을 끊고 프로그램부터 확인한 뒤에', {a:'middle', size:13, b:1}) +
-    tx(260, 230, '손은 항상 비상정지 가까이 — 이상하면 먼저 누른다', {a:'middle', size:12.5, b:1, c:C.red})),
+  svg: fig('loto'),   /* figs.js 의 그림 — 배우기 카드와 같은 그림 */
   cap:'전기와 압축공기를 동시에 다루는 작업이다',
   pts:[
     '배선 작업 전에는 <b>전원을 차단</b>하고, 정말 꺼졌는지 {{검전기}}로 확인한다. 눈으로만 믿지 않는다.',
@@ -861,7 +481,7 @@ RAW.forEach(function(s){
   var sp = SPLIT[s.t];
   if(!sp){ LESSON.push(s); return; }
   var front = { u:s.u, t:s.t,   svg:s.svg, cap:s.cap, pts:s.pts.slice(0, sp[0]) };
-  var back  = { u:s.u, t:sp[1], svg:s.svg, cap:s.cap, pts:s.pts.slice(sp[0])   };
+  var back  = { u:s.u, t:sp[1], svg:s.svg2||s.svg, cap:s.svg2?s.cap2:s.cap, pts:s.pts.slice(sp[0])   };
   var q = (sp[2] === '앞') ? front : back;
   q.ask=s.ask; q.ansq=s.ansq; q.anso=s.anso; q.ansa=s.ansa; q.anse=s.anse;
   LESSON.push(front); LESSON.push(back);
@@ -877,4 +497,5 @@ var UNITS = (function(){
 })();
 
 window.LESSON = LESSON;
+window.LESSON_RAW = RAW;   /* 배우기 화면(index.html)이 나누기 전 원고를 쓴다 */
 window.UNITS  = UNITS;
