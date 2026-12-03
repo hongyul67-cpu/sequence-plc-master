@@ -4,7 +4,7 @@
 
    한 칸의 모양
      키: { cap:'캡션 한 줄', stage:[단계…], cards:['lesson.js 주제 제목'…], draw:function(){ … } }
-       stage — 게임 단계(1~8). 그 단계 시작 화면 「📖 먼저 배우기」의 그림 격자에 나온다
+       stage — 게임 단계(1~9). 그 단계 시작 화면 「📖 먼저 배우기」의 그림 격자에 나온다
        cards — lesson.js RAW 의 제목(t)과 **똑같이**. 그 배우기 카드에 🖼️ 단추가 생긴다
      순서 = 화면에 나오는 순서.
 
@@ -815,6 +815,139 @@ var FIGS = (function () {
       ['켜짐', '꺼짐', '켜짐', '꺼짐'].forEach(function (k, i) { s += t(165 + i * 90, 160, k, { a: 'm', size: 13, b: 1, c: i % 2 ? C.sub : C.blue }); });
       s += t(240, 192, '한 번 누르면 켜지고 · 또 누르면 꺼진다', { a: 'm', b: 1, size: 15 });
       return F.svg(480, 210, s);
+    } },
+
+  /* ─────────── 9 · 응용 명령 · 데이터 (2026-12-04 상자 G) ───────────
+     XGB 트레이너 교재(PLC_Trainer_IEC type) 목차에서 1~8단계에 없던 것만 다시 그렸다.
+     교재 그림을 옮기지 않고 이 도구의 X·Y 표기로 새로 그렸다. */
+  'tof-ladder': { stage: [9], cards: ['OFF 타이머 — 손을 떼도 잠시 더'],
+    cap: 'TOFF — 켤 때는 바로 켜지고, 끈 뒤 설정 시간(20 × 0.1초 = 2초)이 지나서 꺼진다',
+    draw: function () {
+      var G = C.green, y1 = 58, y2 = 116, s = bus(24, 28, 140) + bus(456, 28, 140);
+      s += w(24, y1, 90) + la(96, y1, 'X0') + w(102, y1, 250) + lbox(250, y1, 150, 'TOFF T0000 20', { c: G }) + w(400, y1, 456);
+      s += w(24, y2, 90) + la(96, y2, 'T0000', { c: G }) + w(102, y2, 371) + lc(380, y2, 'Y0') + w(389, y2, 456);
+      s += divider(150, 160, 262) + divider(300, 160, 262);
+      s += t(150, 168, '켬', { a: 'm', size: 13, c: C.sub }) + t(300, 168, '끔', { a: 'm', size: 13, c: C.sub });
+      s += t(20, 196, 'X0', { b: 1 }) + wave([150, 300], 206, 184, 70, 462);
+      s += t(20, 244, 'Y0', { b: 1, c: C.blue }) + wave([150, 370], 254, 232, 70, 462, { c: C.blue });
+      s += F.dim(300, 266, 370, 266, '2초', { c: G, side: -1 });
+      s += t(240, 300, '켜질 때는 바로 · 꺼질 때는 2초 늦게', { a: 'm', b: 1, size: 15 });
+      return F.svg(480, 318, s);
+    } },
+
+  'ctu-reset': { stage: [9], cards: ['카운터 응용 — 세고, 지우고, 다시 센다'],
+    cap: 'X0 를 5번 누르면 C0000 이 켜져 램프가 켜지고, X1 로 리셋하면 0 부터 다시 센다',
+    draw: function () {
+      var R = C.red, y1 = 56, y2 = 116, y3 = 176, s = bus(24, 26, 200) + bus(456, 26, 200);
+      s += w(24, y1, 90) + la(96, y1, 'X0') + w(102, y1, 270) + lbox(270, y1, 130, 'CTU C0000 5', { c: C.blue }) + w(400, y1, 456);
+      s += w(24, y2, 90) + la(96, y2, 'X1', { c: R }) + w(102, y2, 270) + lbox(270, y2, 130, 'RST C0000', { c: R }) + w(400, y2, 456);
+      s += w(24, y3, 90) + la(96, y3, 'C0000', { c: C.blue }) + w(102, y3, 371) + lc(380, y3, 'Y0') + w(389, y3, 456);
+      s += t(150, y1, '센다', { a: 'm', size: 13, c: C.sub }) + t(150, y2, '지운다', { a: 'm', size: 13, c: R }) + t(150, y3, '5 이상이면 켜짐', { a: 'm', size: 13, c: C.blue });
+      s += t(240, 226, '리셋하지 않으면 C0000 은 계속 켜져 있다', { a: 'm', b: 1, size: 15 });
+      s += t(240, 250, '시간은 T(타이머) · 횟수는 C(카운터)', { a: 'm', size: 13, c: C.sub });
+      return F.svg(480, 268, s);
+    } },
+
+  'add-sub': { stage: [9], cards: ['숫자 계산 — ADD · SUB · INC · DEC'],
+    cap: '숫자는 D 에 담는다 — 펄스 접점(┤P├)으로 걸면 누를 때마다 딱 한 번 계산한다',
+    draw: function () {
+      var B = C.blue, y1 = 54, s = bus(24, 26, 84) + bus(456, 26, 84);
+      s += w(24, y1, 90) + la(96, y1, 'X0') + t(96, y1 + 0.5, 'P', { a: 'm', size: 13, b: 1, c: C.orange, halo: false }) +
+        w(102, y1, 230) + lbox(230, y1, 170, 'ADD D0 1 D0', { c: B }) + w(400, y1, 456);
+      s += t(150, y1 + 26, '양변환 펄스 — 누르는 순간 한 스캔만', { a: 'm', size: 12, c: C.orange });
+      [0, 1, 2, 3].forEach(function (v, i) {
+        var x = 46 + i * 108;
+        s += box(x, 104, 72, 40, { fill: C.blueL, c: B, label: 'D0 = ' + v, size: 15 });
+        if (i < 3) s += arrow(x + 74, 124, x + 106, 124, { c: B, w: 2, head: 8 }) + t(x + 90, 110, '누름', { a: 'm', size: 11, c: C.sub });
+      });
+      var cmd = [['ADD', 'IN1 + IN2'], ['SUB', 'IN1 − IN2'], ['INC', '+ 1'], ['DEC', '− 1']];
+      cmd.forEach(function (k, i) {
+        var x = 24 + i * 110;
+        s += box(x, 170, 100, 58, { fill: i < 2 ? C.greenL : C.purpleL, c: i < 2 ? C.green : C.purple });
+        s += t(x + 50, 188, k[0], { a: 'm', b: 1, size: 16, halo: false }) + t(x + 50, 212, k[1], { a: 'm', size: 14, halo: false });
+      });
+      s += t(240, 252, '결과는 OUT(맨 뒤 칸)에 들어간다 — INC·DEC 는 ADD·SUB 의 줄임', { a: 'm', size: 13, c: C.sub });
+      return F.svg(480, 270, s);
+    } },
+
+  'mov-cmp': { stage: [9], cards: ['MOV 와 비교 — 숫자를 옮기고 견준다'],
+    cap: 'ADD(1씩 더하기) + 비교(5 이상?) + MOV(0 넣기) 를 합치면 카운터와 같은 일을 한다',
+    draw: function () {
+      var R = C.red, P = C.purple, y1 = 52, y2 = 110, y3 = 168, s = bus(24, 24, 194) + bus(456, 24, 194);
+      s += w(24, y1, 90) + la(96, y1, 'X0') + t(96, y1 + 0.5, 'P', { a: 'm', size: 13, b: 1, c: C.orange, halo: false }) +
+        w(102, y1, 250) + lbox(250, y1, 150, 'ADD D0 1 D0', { c: C.blue }) + w(400, y1, 456);
+      s += w(24, y2, 70) + lbox(70, y2, 120, '>= D0 5', { c: P, fill: C.purpleL }) + w(190, y2, 371) + lc(380, y2, 'Y0') + w(389, y2, 456);
+      s += w(24, y3, 90) + la(96, y3, 'X1', { c: R }) + w(102, y3, 250) + lbox(250, y3, 150, 'MOV 0 D0', { c: R }) + w(400, y3, 456);
+      s += F.num(440, y1 - 22, 1, { c: C.blue, r: 10, size: 12 }) + F.num(440, y2 - 22, 2, { c: P, r: 10, size: 12 }) + F.num(440, y3 - 22, 3, { c: R, r: 10, size: 12 });
+      s += t(240, 216, '① 누를 때마다 1 더하기  ② D0 가 5 이상이면 램프  ③ 0 을 넣어 지우기', { a: 'm', size: 13 });
+      s += t(240, 242, 'MOV IN OUT — IN 의 값을 OUT 에 복사 (OUT 의 옛 값은 사라진다)', { a: 'm', b: 1, size: 14 });
+      return F.svg(480, 262, s);
+    } },
+
+  'io-count': { stage: [9], cards: ['I/O 점수 세기 — PLC 고르기의 첫걸음'],
+    cap: '신호를 주는 것은 입력, PLC 가 움직이게 하는 것은 출력 — 양솔 밸브는 코일이 둘이라 출력 2점',
+    draw: function () {
+      var B = C.blue, G = C.green, s = '';
+      var ins = ['시작 버튼', '정지 버튼', '근접 센서', '리밋 스위치 LS1', '리밋 스위치 LS2'];
+      var outs = ['운전 램프', '부저', 'SOL A+ (전진)', 'SOL A− (후진)', 'MC (모터)'];
+      s += t(85, 30, '입력 (X)', { a: 'm', b: 1, c: B }) + t(395, 30, '출력 (Y)', { a: 'm', b: 1, c: G });
+      s += box(196, 52, 88, 170, { fill: C.grayL, c: C.ink, label: 'PLC', size: 18 });
+      ins.forEach(function (k, i) {
+        var y = 62 + i * 34;
+        s += box(16, y - 13, 138, 26, { fill: C.blueL, c: B, r: 5 }) + t(85, y, k, { a: 'm', size: 13, halo: false }) + arrow(156, y, 194, y, { c: B, w: 1.8, head: 7 });
+      });
+      outs.forEach(function (k, i) {
+        var y = 62 + i * 34;
+        s += arrow(286, y, 324, y, { c: G, w: 1.8, head: 7 }) + box(326, y - 13, 138, 26, { fill: C.greenL, c: G, r: 5 }) + t(395, y, k, { a: 'm', size: 13, halo: false });
+      });
+      s += F.path('M468,117 q6,0 6,8 v18 q0,8 -6,8', { c: G, w: 1.6 });
+      s += t(85, 244, '입력 5점', { a: 'm', b: 1, size: 16, c: B }) + t(395, 244, '출력 5점', { a: 'm', b: 1, size: 16, c: G });
+      s += t(240, 272, '센 수 + 여유 → 8 · 16 · 32점 모듈에서 고른다', { a: 'm', size: 13, c: C.sub });
+      return F.svg(480, 290, s);
+    } },
+
+  'scan-refresh': { stage: [9], cards: ['스캔 한 바퀴를 자세히 — 입력·출력 리프레시'],
+    cap: '연산 중에는 입력 사진(입력 이미지)만 보고, 결과는 출력 이미지에 모았다가 끝에서 한꺼번에 내보낸다',
+    draw: function () {
+      var s = '', xs = [16, 134, 252, 370], lab = ['입력\n리프레시', '프로그램\n연산', '출력\n리프레시', '자기\n진단'];
+      var fill = [C.blueL, C.yellowL, C.greenL, C.grayL], col = [C.blue, C.ink, C.green, C.sub];
+      xs.forEach(function (x, i) {
+        s += box(x, 64, 94, 60, { fill: fill[i], c: col[i] }) + t(x + 47, 94, lab[i], { a: 'm', b: 1, size: 14, halo: false }) + F.num(x + 8, 64, i + 1, { r: 10, size: 12, c: col[i] === C.sub ? C.ink : col[i] });
+        if (i < 3) s += arrow(x + 96, 94, x + 132, 94, { w: 2, head: 9 });
+      });
+      s += F.route([[417, 126], [417, 150], [63, 150], [63, 127]], { w: 2, head: 9, c: C.sub });
+      s += t(240, 164, '한 바퀴 = 1 스캔 — 쉬지 않고 되풀이', { a: 'm', size: 13, b: 1, c: C.sub });
+      s += t(16, 40, '입력 단자 → 입력 이미지', { size: 12, c: C.blue }) + t(464, 40, '출력 이미지 → 출력 단자', { a: 'e', size: 12, c: C.green });
+      s += box(16, 190, 448, 64, { fill: C.paper, c: C.grayM });
+      s += t(30, 210, '같은 코일을 두 줄에 쓰면? 출력 이미지에 위 줄 값을 아래 줄이 덮어쓴다', { size: 13 });
+      s += t(30, 236, '→ 마지막 줄 결과만 나간다 (이중 코일 금지)', { size: 13, b: 1, c: C.red });
+      return F.svg(480, 272, s);
+    } },
+
+  iec5: { stage: [9], cards: ['IEC 다섯 언어 — LD · FBD · ST · SFC · IL'],
+    cap: '같은 일 「X0 그리고 X1 이면 Y0」 를 IEC 다섯 언어로 — 그림 언어(LD·FBD) · 글 언어(IL·ST) · 순서 흐름(SFC)',
+    draw: function () {
+      var B = C.blue, G = C.green, P = C.purple, s = '';
+      function panel(x, y, ww, hh, title, c) { return box(x, y, ww, hh, { fill: C.paper, c: c }) + t(x + 10, y + 16, title, { b: 1, size: 14, c: c }); }
+      s += panel(16, 14, 220, 118, 'LD — 래더', B);
+      s += bus(34, 44, 124) + bus(218, 44, 124);
+      s += w(34, 96, 64) + la(70, 96, 'X0', { size: 12 }) + w(76, 96, 110) + la(116, 96, 'X1', { size: 12 }) + w(122, 96, 172) + lc(181, 96, 'Y0', { size: 12 }) + w(190, 96, 218);
+      s += panel(244, 14, 220, 118, 'FBD — 기능 블록', B);
+      s += box(322, 50, 62, 64, { fill: C.blueL, c: B, label: 'AND', size: 15 });
+      s += w(278, 68, 322) + w(278, 98, 322) + w(384, 82, 428);
+      s += t(272, 68, 'X0', { a: 'e', size: 13, b: 1 }) + t(272, 98, 'X1', { a: 'e', size: 13, b: 1 }) + t(434, 82, 'Y0', { size: 13, b: 1, c: B });
+      s += panel(16, 142, 220, 100, 'IL — 명령어 나열', G);
+      ['LD    X0', 'AND   X1', 'ST    Y0'].forEach(function (k, i) { s += t(36, 178 + i * 21, k, { size: 14, b: 1 }); });
+      s += t(222, 220, 'ST = 저장', { a: 'e', size: 11, c: C.sub });
+      s += panel(244, 142, 220, 100, 'ST — 구조화 텍스트', G);
+      s += t(262, 186, 'Y0 := X0 AND X1;', { size: 15, b: 1 });
+      s += t(262, 216, 'IF 문 · 계산식에 강하다', { size: 12, c: C.sub });
+      s += panel(16, 252, 448, 82, 'SFC — 순서 흐름', P);
+      s += box(100, 274, 104, 46, { fill: C.purpleL, c: P }) + t(152, 297, '스텝 0\n대기', { a: 'm', size: 13, b: 1, halo: false });
+      s += arrow(206, 297, 312, 297, { c: P, w: 2, head: 9 }) + line(258, 283, 258, 311, { c: P, w: 3.4 });
+      s += t(258, 270, 'X0 AND X1', { a: 'm', size: 12, b: 1, c: P });
+      s += box(314, 274, 110, 46, { fill: C.greenL, c: G }) + t(369, 297, '스텝 1\nY0 켜기', { a: 'm', size: 13, b: 1, halo: false });
+      return F.svg(480, 348, s);
     } }
 
   };
