@@ -631,7 +631,15 @@ function learnHtml(n){
   if(extra.length) h+=`<div class="lcard"><h3>🖼️ 게임에 나오는 회로 — 그림으로 먼저</h3>${FIG.gallery(extra)}</div>`;
   if(!h) return '';
   return `<details class="learn" open><summary>📖 먼저 배우기 <small>요점 ${cards.length}개 · 그림 ${shown.size+extra.length}장</small></summary>`+
-    `<p class="learn-lead">게임 전에 그림과 요점을 먼저 보세요. 그림을 누르면 크게 볼 수 있어요.</p>${h}</details>`;
+    `<p class="learn-lead">게임 전에 그림과 요점을 먼저 보세요. 그림을 누르면 크게 볼 수 있어요.</p>${[1,2,3,5].indexOf(n)>=0?seqMasterNote():''}${h}</details>`;
+}
+/* 더 깊이 → 시퀀스 마스터 (2026-12-08) — 시퀀스(유접점 릴레이) 본편은 sequence-master 로.
+   이 도구의 내용은 그대로 두고 시퀀스 단계(①②③⑤) 배우기 앞에 안내 한 줄만. ?rc= 는 물고 간다. */
+function seqMasterNote(){
+  const m=location.search.match(/[?&]rc=[^&]*/);
+  const url='https://hongyul67-cpu.github.io/sequence-master/'+(m?'?'+m[0].slice(1):'');
+  return `<p class="seqm-note" style="margin:8px 0 10px;padding:8px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f0c95a;color:#5a4300;font-size:14px;line-height:1.5">`+
+    `🔌 시퀀스를 처음부터 깊게 — <a href="${url}" target="_blank" rel="noopener" style="color:#8a5a00;font-weight:700">「시퀀스 마스터」</a>(회로를 직접 눌러 보는 시뮬레이터)</p>`;
 }
 function stgStart(){
   document.getElementById('stg-intro').classList.add('hidden');
