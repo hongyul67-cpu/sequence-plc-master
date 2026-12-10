@@ -51,4 +51,4 @@ function picker(name,label){const s=document.createElement('select');s.required=
 renderTable(el('formDevices'),devHead,devices.map(([n,s,x,a,b],i)=>[n,s,x,a,picker('rest'+i,n+' '+a),b,picker('act'+i,n+' '+b)]),'dev');
 for(const [i,[n,,x]] of devices.entries()){const label=document.createElement('label');label.textContent=x+' ('+n.split(' ')[0]+') 래더 명령';const s=document.createElement('select');s.required=true;s.name='ladder'+i;for(const v of ['','a접점 명령','b접점 명령'])s.add(new Option(v||'선택',v));label.append(s);el('ladder').append(label)}
 function collect(){return [devices.map(([n,,,a,b],i)=>n.split(' ')[0]+' '+a+' '+val('rest'+i)+' · '+b+' '+val('act'+i)).join(' / '),'②와 ⑦ 비교 · '+val('compare'),'래더 명령 · '+devices.map(([,,x],i)=>x+' '+val('ladder'+i)).join(' / '),'기동 허용 입력값·근거 · '+val('condition'),'새 공압 프레스 · '+val('press')]}
-</script></body></html>
+</script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script></body></html>
