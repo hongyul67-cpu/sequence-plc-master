@@ -1,9 +1,13 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시퀀스 기호와 기동 조건표</title><style>*{box-sizing:border-box}body{margin:0;background:#eff4f5;color:#182d35;font:16px/1.55 "맑은 고딕",sans-serif}main{max-width:840px;margin:auto;padding:16px}section,header{background:white;border:1px solid #bfd2d5;border-radius:10px;padding:clamp(13px,3vw,26px);margin:10px 0}h1,h2,h3{margin:.25em 0 .6em;line-height:1.36}p{margin:.6em 0}a{color:#075966}nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,nav a{font:inherit;color:#124d57;background:#eef8f8;border:1px solid #72979c;border-radius:6px;padding:6px 11px;cursor:pointer}button:disabled{opacity:.5}button.save{background:#165c66;color:white}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #245b89;outline-offset:2px}.slide,.record{background:#eff6f5;border-left:4px solid #24727b;padding:12px;margin:8px 0}fieldset{border:1px solid #acbfc5;border-radius:6px;padding:11px;margin:13px 0;min-width:0}legend{font-weight:bold}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #9db2b8;text-align:center;padding:5px}th{background:#e9f2f2}.log{font-size:.93rem}.log th,.log td{padding:4px 3px}.row>label{flex:1 1 150px;min-width:0}input,textarea,select{font:inherit;color:inherit;border:1px solid #829da2;border-radius:4px;max-width:100%;padding:4px}label{display:block;margin:6px 0}input,textarea,select{display:block}input,textarea,.row select,td select{width:100%}textarea{min-height:54px}.blank{border-bottom:1px solid #8fa5ac;min-height:2em}.note{font-size:.93rem}.dev td:first-child,.dev th:first-child{text-align:left}@media(max-width:480px){main{padding:8px}table{font-size:.86rem}.log{font-size:.8rem}.log th,.log td{padding:4px 2px}}
-@page{size:A4 portrait;margin:12mm}@media print{body{background:white;font-size:10pt;color:black}main{max-width:none;padding:0}main>:not(#worksheet),#worksheet button{display:none}#worksheet{padding:0;margin:0;border:0}#worksheet h2{font-size:13pt;margin:0 0 4px}#worksheet p{margin:4px 0}#worksheet td{height:6.5mm}#worksheet .log td{height:auto}.blank{min-height:22mm}#worksheet .log th,#worksheet .log td{padding:1px 2px}.note{font-size:9.5pt}}</style></head>
+@page{size:A4 portrait;margin:12mm}@media print{body{background:white;font-size:10pt;color:black}main{max-width:none;padding:0}main>:not(#worksheet),#worksheet button{display:none}#worksheet{padding:0;margin:0;border:0}#worksheet h2{font-size:13pt;margin:0 0 4px}#worksheet p{margin:4px 0}#worksheet td{height:6.5mm}#worksheet .log td{height:auto}.blank{min-height:22mm}#worksheet .log th,#worksheet .log td{padding:1px 2px}.note{font-size:9.5pt}}</style><style id="aw-styles">
+.aw-unit{background:#fff;color:#142d38;font:16px/1.55 "Malgun Gothic",sans-serif;margin:16px auto;padding:clamp(14px,3vw,25px);border:1px solid #bacfd8;border-radius:12px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;scroll-margin-top:12px}
+.aw-unit .aw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.aw-unit a,.aw-unit button,.aw-screen{font:inherit;display:inline-block;font-weight:bold;text-decoration:underline;cursor:pointer;min-width:0;color:#074b6a;background:#eaf3f9;padding:6px 10px;border:1px solid #95baca;border-radius:7px;white-space:normal;max-width:100%}.aw-unit h2,.aw-unit h3,.aw-unit p{color:#132e3b;text-align:left;margin:8px 0}.aw-unit button:disabled{opacity:.72;cursor:default}.aw-unit table{border-collapse:collapse;width:100%;font-size:15px;table-layout:auto;min-width:0;color:#102b3c}.aw-unit td,.aw-unit th{color:#102b3c;padding:6px;background:white;white-space:normal;overflow-wrap:anywhere;text-align:left;border:1px solid #abc0c9}.aw-unit th{background:#eaf2f6}.aw-unit output{display:block;margin:10px 0;color:#164e46}.aw-unit .aw-ref{overflow-x:auto}.aw-unit summary{color:#194862;font-weight:700;cursor:pointer}
+@media print{.aw-unit,.aw-screen{display:none!important}}
+</style></head>
 <body><main><header><p>자동화설비 1~2차시 · 학기 1~3주</p><h1>시퀀스 기호와 기동 조건표</h1><p>포장 라인 컨베이어는 기동 버튼, 정지 버튼, 비상정지, 안전문 리밋스위치, 열동계전기 다섯 입력을 거쳐야 돌아갑니다. 각 기호가 누름·뗌(동작·복귀)에서 닫히는지 열리는지 구별하고, PLC 입력값과 래더 명령으로 옮깁니다.</p><nav aria-label="수업 자료"><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav><p class="note"><a href="index.html">과목 홈</a> · 단계 1 「제어반 배선」과 단계 4 「래더·PLC」에서 기호와 래더를 더 연습할 수 있습니다.</p></header>
 <section id="slides"><h2>설명 슬라이드</h2><div class="slide" aria-live="polite"><h3 id="heading"></h3><p id="bodyText"></p><p id="ask"></p></div><nav aria-label="슬라이드 이동"><button type="button" id="prev">이전 슬라이드</button><span id="position"></span><button type="button" id="next">다음 슬라이드</button></nav></section>
-<section id="worksheet"><h2>시퀀스 기호와 기동 조건표 학습지</h2><p>자동화설비 1~2차시 · 학기 1~3주　반 ______　번호 ______　이름 __________</p><p class="note">약속 · 접점이 닫히면 1, 열리면 0입니다. PLC 입력 램프는 연결된 접점이 닫혔을 때 켜집니다(1).</p><p>1주 · 다섯 장치의 기호를 보고 평상시(뗌·복귀)와 조작 시(누름·동작)의 접점 상태를 적으세요.</p><div id="paperDevices"></div><p>2주 · 모형 컨베이어의 입력 램프 기록입니다.</p><div id="paperLog"></div><p class="blank">②와 ⑦은 모두 기동 버튼을 누른 시점입니다. 두 시점의 입력값 차이와 ⑦에서 기동하면 안 되는 이유</p><p class="blank">3주 · 기동을 허용하는 다섯 입력값과 X01·X02·X04를 래더에서 어떤 명령으로 쓸지, 그 근거</p><p class="blank">새 공압 프레스(기동 버튼 a, 압력스위치 b, 덮개 리밋스위치 a)의 기동 전 입력값과 래더 명령</p><button type="button" id="print">빈 학습지 A4 인쇄</button></section>
+<section id="practice" class="aw-unit"><div id="aw-chooser" class="aw-row"></div><h2 id="aw-topic"></h2><p id="aw-info"></p><div id="aw-ref" class="aw-ref"></div><p id="aw-method"></p><h3 id="aw-question"></h3><div class="aw-row" id="aw-choices"></div><output id="aw-feedback" aria-live="polite"></output><p id="aw-use"></p><div class="aw-row"><a id="aw-handout"></a><a id="aw-plus">쉬운 단계와 심화 보충지</a><a href="#assignment">파일 과제</a></div></section><section id="worksheet"><h2>시퀀스 기호와 기동 조건표 학습지</h2><p>자동화설비 1~2차시 · 학기 1~3주　반 ______　번호 ______　이름 __________</p><p class="note">약속 · 접점이 닫히면 1, 열리면 0입니다. PLC 입력 램프는 연결된 접점이 닫혔을 때 켜집니다(1).</p><p>1주 · 다섯 장치의 기호를 보고 평상시(뗌·복귀)와 조작 시(누름·동작)의 접점 상태를 적으세요.</p><div id="paperDevices"></div><p>2주 · 모형 컨베이어의 입력 램프 기록입니다.</p><div id="paperLog"></div><p class="blank">②와 ⑦은 모두 기동 버튼을 누른 시점입니다. 두 시점의 입력값 차이와 ⑦에서 기동하면 안 되는 이유</p><p class="blank">3주 · 기동을 허용하는 다섯 입력값과 X01·X02·X04를 래더에서 어떤 명령으로 쓸지, 그 근거</p><p class="blank">새 공압 프레스(기동 버튼 a, 압력스위치 b, 덮개 리밋스위치 a)의 기동 전 입력값과 래더 명령</p><button type="button" id="print">빈 학습지 A4 인쇄</button></section>
 <section id="assignment"><h2>파일 과제 · 자동화설비 시퀀스 기호와 기동 조건표</h2><h3>모형 컨베이어 입력 램프 기록</h3><p>각 사건 직후 PLC 입력 램프 값입니다. 1은 램프 켜짐(접점 닫힘), 0은 꺼짐(접점 열림)입니다. 앞뒤 시점을 비교해 어떤 장치를 조작했을 때 어느 램프가 바뀌는지 확인하세요.</p><div class="record" aria-live="polite"><p id="event"></p><div id="liveLog"></div></div><nav aria-label="모형 기록 이동"><button type="button" id="back">이전 시점</button><span id="step"></span><button type="button" id="forward">다음 시점</button></nav>
 <form id="form"><fieldset><legend>제출자</legend><div class="row"><label>반<input required name="cls" maxlength="30"></label><label>번호<input required name="num" maxlength="15"></label><label>이름<input required name="student" maxlength="30"></label></div></fieldset>
 <fieldset><legend>1주 · 누름·뗌에서 접점 상태</legend><p class="note">평상시는 손을 뗀 상태·복귀 상태, 조작 시는 누른 상태·동작 상태입니다. 안전문 리밋스위치는 문이 닫혀 레버가 눌린 때가 동작입니다.</p><div id="formDevices"></div></fieldset>
@@ -51,4 +55,106 @@ function picker(name,label){const s=document.createElement('select');s.required=
 renderTable(el('formDevices'),devHead,devices.map(([n,s,x,a,b],i)=>[n,s,x,a,picker('rest'+i,n+' '+a),b,picker('act'+i,n+' '+b)]),'dev');
 for(const [i,[n,,x]] of devices.entries()){const label=document.createElement('label');label.textContent=x+' ('+n.split(' ')[0]+') 래더 명령';const s=document.createElement('select');s.required=true;s.name='ladder'+i;for(const v of ['','a접점 명령','b접점 명령'])s.add(new Option(v||'선택',v));label.append(s);el('ladder').append(label)}
 function collect(){return [devices.map(([n,,,a,b],i)=>n.split(' ')[0]+' '+a+' '+val('rest'+i)+' · '+b+' '+val('act'+i)).join(' / '),'②와 ⑦ 비교 · '+val('compare'),'래더 명령 · '+devices.map(([,,x],i)=>x+' '+val('ladder'+i)).join(' / '),'기동 허용 입력값·근거 · '+val('condition'),'새 공압 프레스 · '+val('press')]}
-</script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script></body></html>
+</script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script><script type="application/json" id="automation-data">[{"w": 1, "m": 1, "name": "접점 기호·상태표", "topic": "a접점과 b접점 기호 읽기", "ref": "입력 단자표 A · a는 평상시 열림, b는 평상시 닫힘. 닫힘 1, 열림 0", "previous": "첫 주입니다. 뗀 상태와 누른 상태를 먼저 구분하세요.", "example": "시험 버튼 P의 두 상태", "method": "P는 a접점이다. 뗐을 때 열림이므로 0, 누르면 닫히므로 1이다. 두 칸을 0 → 1로 기록한다.", "quiz": ["평상시에 닫힌 시험용 접점을 누르면?", "0이 된다", "1이 된다", "누르기 전의 상태부터 확인하세요."], "info": "장치|기호|평상시 → 조작 시;기동 PB1 / X00|a|뗌 → 누름;정지 PB0 / X01|b|뗌 → 누름;비상 EMS / X02|b|복귀 → 잠김;문 LS1 / X03|a|문 열림 → 문 닫힘;열동계전기 THR / X04|b|복귀 → 트립", "use": "5~7번 → 1번 「누름·뗌에서 접점 상태」에 옮기고 3주까지 보관합니다."}, {"w": 2, "m": 1, "name": "두 입력 기동 조건표", "topic": "입력 램프는 접점이 닫혔는지를 알려 준다", "ref": "기동 기록 B · 왼쪽부터 X00 기동, X01 정지, X02 비상, X03 문, X04 열동. 모두 1일 때만 허용", "previous": "지난주 PB1을 누른 값과 PB0을 뗀 값을 나란히 적습니다.", "example": "연습 신호 P와 Q가 모두 필요한 경우", "method": "P=0, Q=1이면 P가 빠져 보류한다. P=1, Q=1로 바뀌면 두 조건이 모두 성립한다.", "quiz": ["두 신호가 모두 필요하고 P=1, Q=0이면?", "보류", "허용", "한 신호만 성립한 경우를 찾아보세요."], "info": "시점|X00|X01|X02|X03|X04;① 대기|0|1|1|1|1;② 기동 누름|1|1|1|1|1;④ 정지 누름|0|0|1|1|1;⑤ 문 열림|0|1|1|0|1;⑦ 기동 누름|1|1|0|1|1", "use": "7번 → 2번 「같은 기동 누름, 다른 결과」. 비교한 두 행에 표시하고 3주까지 보관합니다."}, {"w": 3, "m": 1, "name": "수정한 기동 조건표", "topic": "기호를 래더 명령으로 옮기기", "ref": "모형 판독 C · 래더 a명령은 1, b명령은 0에서 통과. 반대 방향 요청이 겹치면 두 출력을 보류", "previous": "2주 ②와 ⑦에서 다른 입력을 찾아 기동 허용표에 반영합니다.", "example": "평상시 닫힌 검사 버튼", "method": "단자 X20은 버튼을 뗐을 때 1이다. 뗀 상태를 통과시켜야 하므로 X20을 1로 읽는 a명령을 쓴다.", "quiz": ["입력값 0일 때만 통과하는 명령은?", "b명령", "a명령", "실제 접점 기호와 프로그램의 통과 조건을 나눠 보세요."], "info": "기록|입력 순서|관찰값;컨베이어 허용 조건|X00·01·02·03·04|모두 1 필요;새 공압 모형|기동 X10(a)·과압 X11(b)·덮개 X12(a)|기동 뗌·정상 압력·덮개 닫힘;방향 요청 P|전진·복귀|1·0;방향 요청 Q|전진·복귀|1·1", "use": "5~7번 → 3~5번 「래더 명령」「기동 허용 입력값·근거」「새 공압 프레스」에 반영해 파일로 냅니다."}]</script><script>
+(() => {
+  const rows = JSON.parse(document.getElementById('automation-data').textContent);
+  const byId = id => document.getElementById(id);
+  const selected = Number(new URLSearchParams(location.search).get('w'));
+  const current = rows.find(row => row.w === selected) || rows[0];
+  const practice = byId('practice');
+  const learner = byId('aw-chooser');
+  const extraDeck = byId('aw-deck');
+  let index = rows.indexOf(current);
+  function make(tag, text) {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    return item;
+  }
+  function chooseWeek(row) {
+    const u = new URL(location.href);
+    u.searchParams.set('w', row.w);
+    u.hash = 'slides';
+    return u.href;
+  }
+  function show(row) {
+    const table = document.createElement('table');
+    row.info.split(';').forEach((part, i) => {
+      const tr = table.insertRow();
+      for (const t of part.split('|')) tr.append(make(i ? 'td' : 'th', t));
+    });
+    byId('aw-ref').replaceChildren(table);
+    byId('aw-info').textContent = row.ref;
+    byId('aw-topic').textContent = row.w + '주 · ' + row.name;
+    byId('aw-method').textContent = row.example + ' · ' + row.method;
+    byId('aw-question').textContent = row.quiz[0];
+    byId('aw-use').textContent = '유인물 ' + row.use.replace('→','→ 파일 과제');
+    byId('aw-handout').href = 'handout/w' + String(row.w).padStart(2, '0') + '.html';
+    byId('aw-handout').textContent = row.w + '주 유인물';
+    byId('aw-plus').href = 'handout/m' + row.m + '-plus.html';
+    const answers = byId('aw-choices');
+    answers.replaceChildren();
+    const history = row.attempt;
+    byId('aw-feedback').textContent = history || '';
+    for (const n of row.w % 2 ? [2,1] : [1,2]) {
+      const button = make('button', row.quiz[n]);
+      button.type = 'button';
+      button.disabled = Boolean(history);
+      button.onclick = () => {
+        row.attempt = n === 1 ? '맞았습니다. ' + row.quiz[3] : '다시 살펴보세요. ' + row.quiz[3] + ' 자료와 대조할 답 · ' + row.quiz[1];
+        byId('aw-feedback').textContent = row.attempt;
+        for (const choice of answers.children) choice.disabled = true;
+      };
+      answers.append(button);
+    }
+    if (extraDeck) {
+      byId('aw-heading').textContent = row.w + '주 · ' + row.topic;
+      byId('aw-text').textContent = row.previous + ' ' + row.explanation;
+      byId('aw-ask').textContent = row.ask;
+      byId('aw-place').textContent = (index + 1) + ' / ' + rows.length;
+      byId('aw-back').disabled = index === 0;
+      byId('aw-next').disabled = index === rows.length - 1;
+      byId('aw-sheet').href = byId('aw-handout').href;
+      byId('aw-sheet').textContent = row.w + '주 학습지 · ' + row.name;
+    }
+  }
+  for (const row of rows) {
+    const a = make('a', row.w + '주');
+    a.href = chooseWeek(row);
+    a.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const selectedUrl = new URL(a.href);
+      history.replaceState(null, '', selectedUrl);
+      index = rows.indexOf(row);
+      if (!extraDeck) {
+        const source = byId('heading');
+        const direction = parseInt(source.textContent, 10) > row.w ? 'prev' : 'next';
+        for (let i=0; i<10 && !source.textContent.startsWith(row.w+'주') && !byId(direction).disabled; i++) byId(direction).click();
+      }
+      show(row);
+      byId('slides').scrollIntoView();
+    };
+    learner.append(a);
+  }
+  if (extraDeck) {
+    byId('aw-next').onclick = () => {index++;show(rows[index]);};
+    byId('aw-back').onclick = () => {index--;show(rows[index]);};
+  } else {
+    const sync = () => {
+      const week = parseInt(byId('heading').textContent, 10);
+      const row = rows.find(x => x.w === week);
+      if (row) show(row);
+    };
+    byId('prev').addEventListener('click', sync);
+    byId('next').addEventListener('click', sync);
+    const anchor = make('a','주차별 자료·연습 열기');
+    anchor.href = '#practice';
+    anchor.className = 'aw-screen';
+    byId('worksheet').prepend(anchor);
+  }
+  show(current);
+  if (location.hash === '#practice') requestAnimationFrame(()=>practice.scrollIntoView());
+})();
+
+</script>
+<script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body></html>
