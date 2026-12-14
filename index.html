@@ -621,6 +621,52 @@ function goBoard(){
     });
   })();
 
+  // 원래 설명 장의 그림·발문은 전자칠판의 '이 장의 활동지'가 가져온다.
+  const materials={
+  "1": [
+    "도면의 기동·정지 기호를 찾아 누름 전과 누른 뒤 접점이 닫히는지 비교한다.",
+    "접점 기호와 상태를 대조",
+    "start-condition.html?part=1#slides"
+  ],
+  "2": [
+    "직렬 가지의 두 조건과 병렬로 갈라지는 조건을 선을 따라 차례로 짚는다."
+  ],
+  "3": [
+    "자기유지 경로와 반대 방향 코일을 막는 인터록 경로를 따로 따라간다.",
+    "기동 조건표에서 인터록 확인",
+    "start-condition.html?part=6#slides"
+  ],
+  "4": [
+    "래더 왼쪽에서 오른쪽까지 통과할 접점을 짚은 뒤 끝의 출력 이름을 읽는다.",
+    "실제 입력에서 래더 조건 읽기",
+    "start-condition.html?part=5#slides"
+  ],
+  "5": [
+    "모터에 전력을 보내는 경로와 코일을 켜는 제어 경로를 색이나 손가락으로 나누어 본다."
+  ],
+  "6": [
+    "입력 읽기·프로그램 실행·출력 갱신 시점을 나누어 어느 값이 언제 쓰이는지 말한다."
+  ],
+  "7": [
+    "작성·검사·전송·시운전에서 아직 확인하지 않은 동작을 한 가지 표시한다."
+  ],
+  "8": [
+    "변위단계선도에서 이동을 시작한 시점과 끝 위치에 도착한 시점을 구별한다.",
+    "다른 설비의 입력·출력 시점 비교",
+    "https://hongyul67-cpu.github.io/automation-plc-exam/transition-sheet.html?part=4#slides"
+  ],
+  "9": [
+    "명령을 실행하는 조건과 바뀌는 값이나 횟수를 서로 다른 칸에 쓴다."
+  ]
+};
+  function classMaterials(slide) {
+    const row=materials[(slide.u.match(/^\d+/)||[])[0]];
+    if (!row) return [];
+    const out=[{label:'단원 보충',note:row[0]}];
+    if (row[1]) out.push({label:'다음 적용 · '+row[1],url:new URL(row[2],location.href).href});
+    return out;
+  }
+  ALL.forEach(slide=>{slide.materials=classMaterials(slide);});
   const menu = UN.map(U=>({
     icon:'⚡', title:U.name,
     desc:'슬라이드 '+U.idx.length+'장 · '+ALL[U.idx[0]].t,
